@@ -1,0 +1,28 @@
+name: Add a provider
+description: Propose a scraping API that sells self-serve and pay as you go, with no monthly plan.
+labels: [provider]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Provider and product
+    validations:
+      required: true
+  - type: input
+    id: pricing
+    attributes:
+      label: Pricing page showing pay-as-you-go without a monthly plan
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: API documentation, and the settings it recommends for protected sites
+    validations:
+      required: true
+  - type: checkboxes
+    id: affiliation
+    attributes:
+      label: Affiliation
+      options:
+        - label: I work for this provider

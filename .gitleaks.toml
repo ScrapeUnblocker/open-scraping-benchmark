@@ -1,0 +1,3 @@
+# Default gitleaks rules. .env.example holds only your_... placeholders, which the defaults do not flag.
+[extend]
+useDefault = true

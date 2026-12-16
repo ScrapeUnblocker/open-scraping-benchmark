@@ -1,0 +1,17 @@
+name: Target problem or proposal
+description: A target whose URLs went stale or whose check misjudges real pages, or a new target to add.
+labels: [target]
+body:
+  - type: input
+    id: slot
+    attributes:
+      label: Target slot (or the site and its anti-bot protection, for a new one)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong, or why this target
+      description: Example URLs help. For a misjudged page, say which run and which call.
+    validations:
+      required: true

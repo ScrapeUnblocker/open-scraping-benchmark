@@ -1,0 +1,19 @@
+# Keys: only .env.example (placeholders) is tracked
+.env
+.env.*
+!.env.example
+
+# Benchmark output (published runs will live elsewhere)
+results/
+
+# Python and tools
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+dist/
+build/
+*.egg-info/
