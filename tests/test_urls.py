@@ -192,3 +192,13 @@ def test_a_word_excluded_from_the_search_is_left_out_everywhere() -> None:
     routes: Routes = {f"{SITE}/": (200, anchors([*dealers, *cars]))}
     assert sorted(site(routes, terms="inurl:details -inurl:aanbieder").urls) == sorted(cars)
     assert Site("a.example", "-inurl:Dealer inurl:x -inurl:seller").excluded == ("dealer", "seller")
+
+
+def test_robots_sitemaps_are_read_best_first() -> None:
+    lists = [f"{SITE}/iad/marktplatz/google/pixel-{n}" for n in range(5014400, 5014700)]
+    routes: Routes = {
+        f"{SITE}/robots.txt": (200, f"Sitemap: {SITE}/sitemap-marktplatz.xml\nSitemap: {SITE}/sitemap-detail.xml\n"),
+        f"{SITE}/sitemap-marktplatz.xml": (200, urlset(lists)),
+        f"{SITE}/sitemap-detail.xml": (200, urlset(ITEMS)),
+    }
+    assert set(site(routes).urls) <= set(ITEMS)

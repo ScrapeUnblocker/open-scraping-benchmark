@@ -43,8 +43,8 @@ ITEM_PATH_HINTS = ("/p/", "/dp/", "/ip/", "/pdp/", "/item", "/product", "/listin
 LIST_PATH_HINTS = ("search", "categor", "/c/", "/s/", "brand", "filter", "/tag")
 SITEMAP_GOOD = ("product", "listing", "item", "offer", "detail", "advert", "vehicle", "vip", "pdp", "ads", "article")
 SITEMAP_BAD = (
-    "categor", "search", "brand", "srp", "serp", "busca", "location", "static", "tag", "liste", "make", "image",
-    "profile", "seller", "dealer", "b2b",
+    "categor", "kategor", "search", "brand", "srp", "serp", "busca", "location", "static", "tag", "liste", "make",
+    "image", "profile", "seller", "dealer", "b2b",
 )  # fmt: skip
 """Words in a sitemap's name that say it lists searches, places or sellers. Such a sitemap is not read for pages,
 even when its pages carry ids (`/livada_92783/` is a town)."""
@@ -254,7 +254,7 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
     if site.terms:
         add(await reader.search(site.query), f'search "{site.query}"')
     robots = await reader.read(urljoin(home, "/robots.txt"), expect="")
-    queue = sitemaps_in_robots(robots or "") or [urljoin(home, "/sitemap.xml")]
+    queue = sorted(sitemaps_in_robots(robots or ""), key=sitemap_score, reverse=True) or [urljoin(home, "/sitemap.xml")]
     reads = 0
     while queue and reads < MAX_SITEMAP_READS and items() < (count if site.terms else CANDIDATES_ENOUGH):
         sitemap = queue.pop(0)
@@ -287,9 +287,12 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
         html_text = await reader.read(url, expect="href")
         if html_text:
             add(links(html_text, url), "category pages")
-    pool = most_common_shape([url for url, score in candidates.items() if score >= DETAIL], count)
+    pool = [url for url, score in candidates.items() if score >= DETAIL]
     rng.shuffle(pool)
     pool.sort(key=lambda url: candidates[url], reverse=True)
+    best = [url for url in pool if candidates[url] == candidates[pool[0]]]
+    if len(best) >= count:
+        pool = most_common_shape(best, count)
     unique = list(dict.fromkeys(sources))
     return SiteUrls(domain, pool[:count], ", ".join(unique[:2]) + ("..." if len(unique) > 2 else "") or "nothing")
 
