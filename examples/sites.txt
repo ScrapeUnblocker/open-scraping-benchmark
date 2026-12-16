@@ -1,0 +1,4 @@
+# Example sites file for `osb urls`: one site per line.
+www.homedepot.com
+www.adidas.com
+www.etsy.com

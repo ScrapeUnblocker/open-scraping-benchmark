@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import re
 from enum import StrEnum
+from urllib.parse import quote
 
-from osb.targets import Target
+from osb.targets import Page, url_marker
 
 MIN_BYTES = 3000
-"""Real pages of every target are far larger; anything smaller is an error or challenge stub."""
+"""Real pages are far larger; anything smaller is an error or challenge stub."""
 
 BLOCK_TITLES = (
     "just a moment",
@@ -37,6 +38,7 @@ BLOCK_TEXTS = (
     "your request has been blocked",
 )
 TEXT_SCAN_CHARS = 20_000
+LOGIN_TITLES = ("log in", "login", "sign in", "sign-in")
 
 
 class Verdict(StrEnum):
@@ -61,7 +63,7 @@ def visible_text(html: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def judge(target: Target, url: str, status: int | None, body: bytes) -> tuple[Verdict, str]:
+def judge(page: Page, status: int | None, body: bytes) -> tuple[Verdict, str]:
     """The verdict for one saved answer, and a short reason when it is not OK."""
     if status is None or not 200 <= status < 300:
         return Verdict.PROVIDER_ERROR, "no response" if status is None else f"status {status}"
@@ -75,17 +77,12 @@ def judge(target: Target, url: str, status: int | None, body: bytes) -> tuple[Ve
         return Verdict.BLOCKED, f"block page {title[:40]!r}"
     if len(body) < MIN_BYTES:
         return Verdict.BLOCKED, f"{len(body)} bytes {title[:30]!r}"
-    if target.reject_title_prefix and title_lower.startswith(target.reject_title_prefix):
-        return Verdict.WRONG_PAGE, f"title {title[:40]!r}"
-    if target.title_contains is not None:
-        found = target.title_contains in title_lower
-        return (Verdict.OK, "") if found else (Verdict.WRONG_PAGE, f"title {title[:40]!r}")
-    if target.text_contains is not None:
-        found = target.text_contains in text
-        return (Verdict.OK, "") if found else (Verdict.WRONG_PAGE, f"text marker missing, title {title[:40]!r}")
-    page_id = target.page_id(url)
-    if page_id is None:
-        return Verdict.WRONG_PAGE, "URL has no id for this target"
-    if page_id in html:
+    if title_lower.startswith(LOGIN_TITLES):
+        return Verdict.WRONG_PAGE, f"login wall {title[:40]!r}"
+    marker = (page.expect or url_marker(page.url) or "").lower()
+    if not marker:
         return Verdict.OK, ""
-    return Verdict.WRONG_PAGE, f"id {page_id} not in page, title {title[:40]!r}"
+    html_lower = html.lower()
+    if marker in html_lower or quote(marker).lower() in html_lower:
+        return Verdict.OK, ""
+    return Verdict.WRONG_PAGE, f"{marker[:30]!r} not in page, title {title[:40]!r}"

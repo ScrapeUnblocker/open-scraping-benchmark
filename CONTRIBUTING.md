@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping keep this benchmark fair. Provider fixes, target proposals and bug reports are all welcome.
+Thanks for helping keep this benchmark fair. Provider fixes, content-check reports and bug reports are all welcome.
 
 ## Development setup
 
@@ -18,8 +18,8 @@ lint of the GitHub Actions workflows.
 
 Every provider is measured the same way. An adapter:
 
-1. Uses **one configuration for every target**: the one the provider's own documentation recommends for protected
-   sites. No per-target settings.
+1. Uses **one configuration for every site**: the one the provider's own documentation recommends for protected
+   sites. No per-site settings.
 2. Sends **one API request per attempt**. No client-side retries, no polling loops, no browser driving.
 3. Returns the page HTML the provider returned, unchanged. For a JSON API, the HTML taken out of the envelope.
 4. States its exact settings in `settings`; they are written into every run's `run.json`.
@@ -36,11 +36,10 @@ The provider must sell its API self-serve and pay as you go, with no monthly pla
 
 `uv run pytest` fails and names the file if any of steps 2 to 4 is missing.
 
-## Targets
+## URL files and the content check
 
-Each target in `targets/targets.toml` is one real site behind one anti-bot protection, with a pool of real page
-URLs in `targets/urls/<slot>.txt` and exactly one positive marker for the content check. To propose a target or
-report a broken one (stale URLs, a marker that misses real pages), open an issue with example URLs.
+A run takes any URL file (see `examples/urls.txt`). If the content check misjudges real pages of a site, or
+`osb urls` picks pages that are not item pages, open an issue with example URLs and, if you can, the run and call.
 
 ## If you work for a provider
 
@@ -51,4 +50,4 @@ provider's domain.
 ## Pull requests
 
 Keep them small and focused. Describe what changed and how you checked it; for an adapter change, include a short
-run (`uv run osb run --providers <name> --per-target 2`) and its report.
+run (`uv run osb run examples/urls.txt --providers <name> --per-domain 2`) and its report.

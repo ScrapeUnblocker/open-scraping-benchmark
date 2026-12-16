@@ -18,6 +18,7 @@ classifiers = [
 dependencies = [
     "httpx>=0.29.0",
     "python-dotenv>=1.2.4",
+    "tldextract>=5.4.0",
 ]
 
 [project.urls]

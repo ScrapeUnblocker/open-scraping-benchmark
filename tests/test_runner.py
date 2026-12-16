@@ -10,11 +10,10 @@ import httpx
 from osb.providers import Fetched, Provider
 from osb.report import load_calls, percentile, render, summarize
 from osb.runner import Run, build_jobs, is_account_limit, open_run, recorded_keys
-from osb.targets import Target
+from osb.targets import Page, Target
 from osb.validate import MIN_BYTES, Verdict
 
-URLS = tuple(f"https://shop.example/p/{n}" for n in range(1, 21))
-SHOP = Target("shop", "TestGuard", "shop.example", URLS, id_pattern=r"/p/(\d+)$")
+SHOP = Target("shop.example", tuple(Page(f"https://shop.example/p/{n:06d}") for n in range(1, 21)))
 
 
 def page_for(url: str) -> bytes:
@@ -35,8 +34,8 @@ def provider(name: str, answers: list[Fetched] | None = None) -> tuple[Provider,
 
 
 def run(run_dir: Path, providers: list[Provider], per_target: int = 3) -> None:
-    urls = open_run(run_dir, "seed", per_target, providers, [SHOP])
-    jobs = build_jobs(providers, [SHOP], urls, recorded_keys(run_dir / "calls.jsonl"))
+    plan = open_run(run_dir, "seed", per_target, providers, [SHOP])
+    jobs = build_jobs(providers, plan, recorded_keys(run_dir / "calls.jsonl"))
     asyncio.run(Run(run_dir, {}, concurrency=2, backoff_start=0, log=lambda _: None).execute(jobs))
 
 
@@ -52,7 +51,7 @@ def test_every_provider_gets_the_same_urls_and_every_call_is_saved(tmp_path: Pat
     assert len(alpha_asked) == 3
     assert {row["verdict"] for row in rows(tmp_path)} == {"ok"}
     meta = json.loads((tmp_path / "run.json").read_text())
-    assert meta["urls"]["shop"] == alpha_asked
+    assert [page["url"] for page in meta["pages"]["shop.example"]] == alpha_asked
     assert meta["providers"] == {"alpha": "fake", "beta": "fake"}
 
 
@@ -80,7 +79,7 @@ def test_account_limit_stops_the_provider_and_is_retried_later(tmp_path: Path) -
     first = rows(tmp_path)
     assert len(first) == 1
     assert first[0]["account_limit"] is True
-    assert ("broke", "shop", 0) not in recorded_keys(tmp_path / "calls.jsonl")
+    assert ("broke", "shop.example", 0) not in recorded_keys(tmp_path / "calls.jsonl")
     run(tmp_path, [broke], per_target=3)
     assert len(rows(tmp_path)) == 4
 
@@ -107,13 +106,12 @@ def test_report_rescores_from_saved_bodies(tmp_path: Path) -> None:
     good, _ = provider("good")
     blocked, _ = provider("blocked", [Fetched(200, b"<title>Just a moment...</title>")] * 3)
     run(tmp_path, [good, blocked])
-    calls = load_calls(tmp_path, {"shop": SHOP})
+    calls = load_calls(tmp_path)
     totals = {s.provider: s for s in summarize(calls)}
     assert (totals["good"].ok, totals["good"].calls) == (3, 3)
     assert (totals["blocked"].ok, totals["blocked"].blocked) == (0, 3)
     text = render(json.loads((tmp_path / "run.json").read_text()), calls)
-    assert "| shop | TestGuard | 3/3 | 0/3 |" in text
-    assert "shop.example" not in text
+    assert "| shop.example | 3/3 | 0/3 |" in text
     assert {c.verdict for c in calls if c.provider == "good"} == {Verdict.OK}
 
 

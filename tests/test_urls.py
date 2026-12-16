@@ -1,0 +1,102 @@
+"""Building a URL file: item pages from sitemaps first, then home and category pages; a provider only when refused."""
+
+import asyncio
+import random
+from collections.abc import Mapping
+
+import httpx
+
+from osb.providers import Fetched, Provider
+from osb.urls import Reader, SiteUrls, collect, detail_score, normalize, parse_domains, render_file
+
+SITE = "https://shop-example.com"
+ITEMS = [f"{SITE}/p/{n:06d}" for n in range(1, 31)]
+
+
+def urlset(urls: list[str]) -> str:
+    return "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>"
+
+
+def index(urls: list[str]) -> str:
+    return "<sitemapindex>" + "".join(f"<sitemap><loc>{u}</loc></sitemap>" for u in urls) + "</sitemapindex>"
+
+
+def anchors(urls: list[str]) -> str:
+    return "".join(f'<a href="{u}">x</a>' for u in urls)
+
+
+Routes = dict[str, tuple[int, str]]
+
+
+def site(routes: Routes, via: Provider | None = None, count: int = 10) -> SiteUrls:
+    def handler(request: httpx.Request) -> httpx.Response:
+        status, body = routes.get(str(request.url), (404, "not found"))
+        return httpx.Response(status, text=body)
+
+    async def go() -> SiteUrls:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            reader = Reader(client, via, {})
+            return await collect(reader, "shop-example.com", count, random.Random("seed"))
+
+    return asyncio.run(go())
+
+
+def test_item_sitemap_is_chosen_over_category_sitemap() -> None:
+    routes: Routes = {
+        f"{SITE}/robots.txt": (200, f"User-agent: *\nSitemap: {SITE}/sitemap-index.xml\n"),
+        f"{SITE}/sitemap-index.xml": (200, index([f"{SITE}/sitemap-categories.xml", f"{SITE}/sitemap-products.xml"])),
+        f"{SITE}/sitemap-categories.xml": (200, urlset([f"{SITE}/c/toys", f"{SITE}/c/games"])),
+        f"{SITE}/sitemap-products.xml": (200, urlset(ITEMS)),
+    }
+    result = site(routes)
+    assert len(result.urls) == 10
+    assert set(result.urls) <= set(ITEMS)
+    assert result.source.startswith(f"sitemap {SITE}/sitemap-products.xml")
+
+
+def test_home_and_category_pages_fill_in_without_a_sitemap() -> None:
+    routes: Routes = {
+        f"{SITE}/": (200, anchors([f"{SITE}/c/toys", f"{SITE}/login", "https://help.shop-example.com/a/123456"])),
+        f"{SITE}/c/toys": (200, anchors(ITEMS[:12])),
+    }
+    result = site(routes)
+    assert set(result.urls) <= set(ITEMS[:12])
+    assert len(result.urls) == 10
+    assert "category pages" in result.source
+
+
+def test_provider_reads_only_what_the_site_refuses() -> None:
+    asked: list[str] = []
+
+    async def fetch(_client: httpx.AsyncClient, url: str, _env: Mapping[str, str]) -> Fetched:
+        asked.append(url)
+        return Fetched(200, urlset(ITEMS).encode())
+
+    via = Provider("via", "Via", (), "fake", "https://example.com", fetch)
+    routes: Routes = {
+        f"{SITE}/robots.txt": (200, f"Sitemap: {SITE}/blocked.xml\n"),
+        f"{SITE}/blocked.xml": (403, "<html>Access denied</html>"),
+    }
+    result = site(routes, via)
+    assert asked == [f"{SITE}/blocked.xml"]
+    assert len(result.urls) == 10
+
+
+def test_nothing_readable_gives_an_empty_site() -> None:
+    assert site({}) == SiteUrls("shop-example.com", [], "nothing")
+
+
+def test_item_urls_drop_tracking_queries_and_score_above_lists() -> None:
+    assert normalize(f"{SITE}/listing/4576351772/mug?click_key=abc#reviews") == f"{SITE}/listing/4576351772/mug"
+    assert normalize(f"{SITE}/details.html?id=412345678") == f"{SITE}/details.html?id=412345678"
+    assert detail_score(f"{SITE}/p/123456") > detail_score(f"{SITE}/search?q=toys")
+
+
+def test_domains_file_and_rendered_url_file() -> None:
+    assert parse_domains("# top sites\nshop-example.com\nhttps://www.other.com/x  # note\nshop-example.com\n") == [
+        "shop-example.com",
+        "www.other.com",
+    ]
+    text = render_file([SiteUrls("shop-example.com", ITEMS[:2], "sitemap x")], 10)
+    assert "# shop-example.com: 2 from sitemap x" in text
+    assert ITEMS[0] in text.splitlines()

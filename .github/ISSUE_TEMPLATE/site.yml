@@ -1,0 +1,17 @@
+name: Misjudged site
+description: The content check misjudges real pages of a site, or `osb urls` picks pages that are not item pages.
+labels: [content-check]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Site
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong
+      description: Example URLs help. For a misjudged page, say which run and which call.
+    validations:
+      required: true

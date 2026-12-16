@@ -1,0 +1,261 @@
+"""Build a fresh URL file for a list of sites: pages from each site's sitemaps, or links on its home page.
+
+Robots.txt, sitemaps and home pages are read directly first. A site that refuses that can be read through
+one of the providers (`--via`); which pages end up in the file does not depend on that provider, only on the
+site's own sitemaps and links.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import gzip
+import html
+import random
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+
+from osb.providers import Provider
+from osb.targets import item_id, query_id, registrable, url_marker
+
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+)
+TIMEOUT_SECONDS = 60.0
+MAX_LIST_PAGES = 3
+"""Category pages read from the home page when sitemaps and the home page give too few item pages."""
+MAX_SITEMAP_READS = 10
+"""Sitemaps read per site before falling back to the home page."""
+CANDIDATES_ENOUGH = 200
+SITE_CONCURRENCY = 6
+DETAIL = 2
+"""detail_score at or above which a URL looks like one item's page (product, listing, article)."""
+ITEM_PATH_HINTS = ("/p/", "/dp/", "/ip/", "/pdp/", "/item", "/product", "/listing", "/offer", "/detail")
+LIST_PATH_HINTS = ("search", "categor", "/c/", "/s/", "brand", "filter", "/tag")
+SITEMAP_GOOD = ("product", "listing", "item", "offer", "detail", "advert", "vehicle", "vip", "pdp", "ads", "article")
+SITEMAP_BAD = ("categor", "search", "brand", "srp", "busca", "location", "static", "tag", "liste", "make", "image")
+SKIP_PATH_WORDS = (
+    "login",
+    "signin",
+    "sign-in",
+    "signup",
+    "register",
+    "account",
+    "cart",
+    "basket",
+    "checkout",
+    "privacy",
+)
+SESSION_QUERY = re.compile(r"(^|&)(sess|session|sid|token|jsessionid)[a-z_]*=", re.IGNORECASE)
+"""Pages addressed by a session are one visitor's, not a page anyone can fetch later."""
+SKIP_EXTENSIONS = (
+    ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico", ".pdf", ".xml", ".gz", ".zip", ".css", ".js", ".json",
+    ".txt", ".webmanifest",
+)  # fmt: skip
+
+
+@dataclass(slots=True)
+class SiteUrls:
+    domain: str
+    urls: list[str] = field(default_factory=list)
+    source: str = "nothing"
+
+
+class Reader:
+    """Reads a URL as text: directly, then through the `via` provider when the site refuses."""
+
+    def __init__(self, client: httpx.AsyncClient, via: Provider | None, env: Mapping[str, str]) -> None:
+        self.client = client
+        self.via = via
+        self.env = env
+
+    async def read(self, url: str, *, expect: str | None = None) -> str | None:
+        """The text at `url`, or None. `expect` is a substring a usable answer contains (e.g. `<loc>`)."""
+        text = await self.direct(url)
+        if text is not None and (expect is None or expect in text):
+            return text
+        return await self.through_provider(url, expect=expect)
+
+    async def through_provider(self, url: str, *, expect: str | None = None) -> str | None:
+        if self.via is None:
+            return None
+        try:
+            fetched = await self.via.fetch(self.client, url, self.env)
+        except httpx.HTTPError:
+            return None
+        if not fetched.status or not 200 <= fetched.status < 300:
+            return None
+        text = decode(fetched.body)
+        return text if expect is None or expect in text else None
+
+    async def direct(self, url: str) -> str | None:
+        try:
+            response = await self.client.get(url, headers={"User-Agent": USER_AGENT}, follow_redirects=True)
+        except httpx.HTTPError:
+            return None
+        return decode(response.content) if response.is_success else None
+
+
+def decode(body: bytes) -> str:
+    if body[:2] == b"\x1f\x8b":
+        try:
+            body = gzip.decompress(body)
+        except (OSError, EOFError):
+            return ""
+    return body.decode("utf-8", "replace")
+
+
+def sitemaps_in_robots(text: str) -> list[str]:
+    return [line.split(":", 1)[1].strip() for line in text.splitlines() if line.lower().startswith("sitemap:")]
+
+
+def locs(xml: str) -> list[str]:
+    return [html.unescape(loc.strip()) for loc in re.findall(r"<loc>\s*(.*?)\s*</loc>", xml, re.DOTALL)]
+
+
+def sitemap_score(url: str) -> int:
+    """How likely a child sitemap lists item pages rather than categories or searches."""
+    lowered = url.lower()
+    return sum(word in lowered for word in SITEMAP_GOOD) - 2 * sum(word in lowered for word in SITEMAP_BAD)
+
+
+def detail_score(url: str) -> int:
+    """How much a URL looks like one item's page: an id in the path, an item-like path, no search query."""
+    parts = urlsplit(url)
+    path = parts.path.lower()
+    if item_id(path) or query_id(url):
+        score = 2 - 2 * any(hint in path for hint in LIST_PATH_HINTS)
+    else:
+        score = -2 * bool(parts.query) - 2 * any(hint in path for hint in LIST_PATH_HINTS)
+    score += any(hint in path for hint in ITEM_PATH_HINTS)
+    return score
+
+
+def normalize(url: str) -> str:
+    """An item URL without its query and fragment: they only carry tracking once the path names the item."""
+    parts = urlsplit(url)
+    return (
+        parts._replace(query="", fragment="").geturl() if item_id(parts.path) else parts._replace(fragment="").geturl()
+    )
+
+
+def same_site(url: str, domain: str) -> bool:
+    """On the given host or the bare site, not on another subdomain such as help. or blog."""
+    host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+    return host in {domain.removeprefix("www."), registrable(domain)}
+
+
+def is_candidate(url: str, domain: str) -> bool:
+    """A page of the site that the content check can tell apart from other pages."""
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not same_site(url, domain):
+        return False
+    path = parts.path.lower()
+    if path.endswith(SKIP_EXTENSIONS) or "sitemap" in path or "/." in path:
+        return False
+    if any(word in path for word in SKIP_PATH_WORDS) or SESSION_QUERY.search(parts.query):
+        return False
+    return url_marker(url) is not None
+
+
+def links(page: str, base: str) -> list[str]:
+    hrefs = re.findall(r"""href\s*=\s*["']([^"'#]+)""", page, re.IGNORECASE)
+    return [urljoin(base, html.unescape(href.strip())) for href in hrefs]
+
+
+async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -> SiteUrls:
+    """Up to `count` pages of the site, item pages first, picked at random among equals."""
+    home = f"https://{domain}/"
+    candidates: dict[str, int] = {}
+    sources: list[str] = []
+
+    def add(urls: list[str], source: str) -> list[str]:
+        """Adds the site's candidate pages; returns all same-site links for a further hop."""
+        before = len(candidates)
+        for url in map(normalize, urls):
+            if url not in candidates and is_candidate(url, domain):
+                candidates[url] = detail_score(url)
+        if len(candidates) > before:
+            sources.append(source)
+        return [url for url in urls if same_site(url, domain)]
+
+    def items() -> int:
+        return sum(score >= DETAIL for score in candidates.values())
+
+    robots = await reader.read(urljoin(home, "/robots.txt"), expect="")
+    queue = sitemaps_in_robots(robots or "") or [urljoin(home, "/sitemap.xml")]
+    reads = 0
+    while queue and reads < MAX_SITEMAP_READS and items() < CANDIDATES_ENOUGH:
+        sitemap = queue.pop(0)
+        reads += 1
+        xml = await reader.read(sitemap, expect="<loc>")
+        if xml is None:
+            continue
+        found = locs(xml)
+        if "<sitemapindex" in xml:
+            queue = sorted(found, key=sitemap_score, reverse=True) + queue
+        else:
+            add(found, f"sitemap {sitemap}")
+    home_links: list[str] = []
+    for label, page in (("home page", reader.direct), ("home page via provider", reader.through_provider)):
+        if items() >= count:
+            break
+        html_text = await page(home)
+        if html_text:
+            home_links += add(links(html_text, home), label)
+    lists = [url for url in dict.fromkeys(home_links) if detail_score(url) < DETAIL]
+    rng.shuffle(lists)
+    lists.sort(key=lambda url: any(hint in url.lower() for hint in LIST_PATH_HINTS), reverse=True)
+    for url in lists[:MAX_LIST_PAGES]:
+        if items() >= count:
+            break
+        html_text = await reader.read(url, expect="href")
+        if html_text:
+            add(links(html_text, url), "category pages")
+    pool = list(candidates)
+    rng.shuffle(pool)
+    pool.sort(key=lambda url: candidates[url], reverse=True)
+    unique = list(dict.fromkeys(sources))
+    return SiteUrls(domain, pool[:count], ", ".join(unique[:2]) + ("..." if len(unique) > 2 else "") or "nothing")
+
+
+async def build(
+    domains: Sequence[str], count: int, seed: str, via: Provider | None, env: Mapping[str, str]
+) -> list[SiteUrls]:
+    limit = asyncio.Semaphore(SITE_CONCURRENCY)
+    async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
+        reader = Reader(client, via, env)
+
+        async def one(domain: str) -> SiteUrls:
+            async with limit:
+                return await collect(reader, domain, count, random.Random(f"{seed}/{domain}"))
+
+        return list(await asyncio.gather(*(one(domain) for domain in domains)))
+
+
+def parse_domains(text: str) -> list[str]:
+    """One site per line, as a domain or a URL; `#` starts a comment."""
+    domains = []
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line:
+            domains.append((urlsplit(line).hostname or "") if "://" in line else line.strip("/").lower())
+    return list(dict.fromkeys(d for d in domains if d))
+
+
+def render_file(sites: Sequence[SiteUrls], count: int) -> str:
+    built = datetime.now(UTC).date().isoformat()
+    out = [
+        "# Open Scraping Benchmark URL file",
+        f"# Built {built} by `osb urls`: up to {count} pages per site from its sitemaps, else its home page links.",
+        "",
+    ]
+    for site in sites:
+        out.append(f"# {site.domain}: {len(site.urls)} from {site.source}")
+        out += site.urls
+        out.append("")
+    return "\n".join(out)

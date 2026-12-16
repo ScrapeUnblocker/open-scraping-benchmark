@@ -12,30 +12,32 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from osb.targets import Target
+from osb.runner import pages_from_meta
+from osb.targets import Page
 from osb.validate import Verdict, judge
 
 
 @dataclass(frozen=True, slots=True)
 class Call:
     provider: str
-    slot: str
+    domain: str
     secs: float
     verdict: Verdict
     reason: str
 
 
-def load_calls(run_dir: Path, targets: Mapping[str, Target]) -> list[Call]:
-    """Every scored call in the run. Account-limit rows are not calls; slots without a target are skipped."""
+def load_calls(run_dir: Path) -> list[Call]:
+    """Every scored call in the run. Account-limit rows are not calls."""
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    expects = {page.url: page.expect for pages in pages_from_meta(meta).values() for page in pages}
     calls = []
     for line in (run_dir / "calls.jsonl").read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
-        target = targets.get(row["slot"])
-        if row.get("account_limit") or target is None:
+        if row.get("account_limit"):
             continue
         body = gzip.decompress((run_dir / row["body"]).read_bytes())
-        verdict, reason = judge(target, row["url"], row["status"], body)
-        calls.append(Call(row["provider"], row["slot"], row["secs"], verdict, reason))
+        verdict, reason = judge(Page(row["url"], expects.get(row["url"])), row["status"], body)
+        calls.append(Call(row["provider"], row["domain"], row["secs"], verdict, reason))
     return calls
 
 
@@ -94,15 +96,14 @@ def seconds(value: float | None) -> str:
 
 
 def render(meta: Mapping[str, Any], calls: Sequence[Call]) -> str:
-    """The run report as Markdown. Targets are named by slot and protection, not by site."""
+    """The run report as Markdown."""
     summaries = summarize(calls)
     providers = [s.provider for s in summaries]
-    seen = {call.slot for call in calls}
-    slots = [slot for slot in meta["targets"] if slot in seen] + sorted(seen - set(meta["targets"]))
+    domains = [domain for domain in meta["pages"] if any(call.domain == domain for call in calls)]
     out = [
         "# Open Scraping Benchmark run",
         "",
-        f"Seed `{meta['seed']}`, up to {meta['per_target']} URLs per target, started {meta['started']}.",
+        f"Seed `{meta['seed']}`, {len(domains)} sites, started {meta['started']}.",
         "",
         "## Totals",
         "",
@@ -124,18 +125,18 @@ def render(meta: Mapping[str, Any], calls: Sequence[Call]) -> str:
             ],
         ),
         "",
-        "## By target (OK / calls)",
+        "## By site (OK / calls)",
         "",
     ]
     rows = []
-    for slot in slots:
-        cells = [slot, meta["targets"].get(slot, "?")]
+    for domain in domains:
+        cells = [domain]
         for provider in providers:
-            own = [c for c in calls if c.provider == provider and c.slot == slot]
+            own = [c for c in calls if c.provider == provider and c.domain == domain]
             ok = sum(c.verdict is Verdict.OK for c in own)
             cells.append(f"{ok}/{len(own)}" if own else "-")
         rows.append(cells)
-    out.append(table(["Target", "Protection", *providers], rows))
+    out.append(table(["Site", *providers], rows))
     out += ["", "## Settings", ""]
     out += [f"- **{name}**: {settings}" for name, settings in meta["providers"].items()]
     return "\n".join(out) + "\n"

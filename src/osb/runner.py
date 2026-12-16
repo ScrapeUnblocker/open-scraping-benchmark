@@ -1,9 +1,9 @@
 """Send every provider the same URLs at the same time and save each answer as it arrives.
 
 A run lives in one directory:
-  run.json      seed, per-target count, providers with their settings, and the sampled URLs
+  run.json      seed, providers with their settings, and the sampled pages per site
   calls.jsonl   one line per call, appended as it finishes
-  bodies/       every response body, gzipped, for re-judging and audit
+  bodies/       every response body, gzipped, for re-scoring and audit
 
 Running the same command again continues the run: calls already recorded are skipped.
 """
@@ -16,7 +16,7 @@ import json
 import random
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -25,7 +25,7 @@ from typing import Any
 import httpx
 
 from osb.providers import Fetched, Provider
-from osb.targets import Target, sample_urls
+from osb.targets import Page, Target, sample_pages
 from osb.validate import judge
 
 TIMEOUT_SECONDS = 180.0
@@ -55,21 +55,24 @@ ACCOUNT_LIMIT_WORDS = (
 ACCOUNT_STATUSES = (401, 403, 407)
 PAYMENT_REQUIRED = 402
 
+Plan = dict[str, list[Page]]
+"""Sampled pages per site, in run order."""
+
 
 @dataclass(frozen=True, slots=True)
 class Job:
     provider: Provider
-    target: Target
+    domain: str
     idx: int
-    url: str
+    page: Page
 
     @property
     def key(self) -> tuple[str, str, int]:
-        return (self.provider.name, self.target.slot, self.idx)
+        return (self.provider.name, self.domain, self.idx)
 
 
 def is_account_limit(status: int | None, body: bytes) -> bool:
-    """True when the provider refused for account reasons (credit, plan, key), not because of the target."""
+    """True when the provider refused for account reasons (credit, plan, key), not because of the site."""
     if status == PAYMENT_REQUIRED:
         return True
     if status not in ACCOUNT_STATUSES or not body or body.lstrip()[:1] == b"<":
@@ -78,47 +81,43 @@ def is_account_limit(status: int | None, body: bytes) -> bool:
     return any(word in text for word in ACCOUNT_LIMIT_WORDS)
 
 
-def plan_urls(targets: Sequence[Target], per_target: int, seed: str) -> dict[str, list[str]]:
-    return {target.slot: sample_urls(target, per_target, seed) for target in targets}
+def pages_from_meta(meta: Mapping[str, Any]) -> Plan:
+    return {domain: [Page(**page) for page in pages] for domain, pages in meta["pages"].items()}
 
 
 def open_run(
-    run_dir: Path, seed: str, per_target: int, providers: Sequence[Provider], targets: Sequence[Target]
-) -> dict[str, list[str]]:
-    """Create run.json, or check an existing one and return the URLs it already fixed.
+    run_dir: Path, seed: str, per_domain: int | None, providers: Sequence[Provider], targets: Sequence[Target]
+) -> Plan:
+    """Create run.json, or check an existing one and return the pages it already fixed.
 
-    A resumed run keeps its URLs even if the pools changed since; it only adds providers, targets or calls.
+    A resumed run keeps its pages even if the URL file changed since; it only adds providers, sites or pages.
     """
     meta_path = run_dir / "run.json"
-    urls = plan_urls(targets, per_target, seed)
+    plan = {target.domain: sample_pages(target, per_domain, seed) for target in targets}
     meta: dict[str, Any] = {
         "tool": "open-scraping-benchmark",
         "version": version("open-scraping-benchmark"),
         "seed": seed,
-        "per_target": per_target,
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "timeout_seconds": TIMEOUT_SECONDS,
         "providers": {},
-        "targets": {},
-        "urls": {},
+        "pages": {},
     }
     if meta_path.exists():
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         if meta["seed"] != seed:
             raise ValueError(f"{run_dir} was started with seed {meta['seed']!r}, not {seed!r}; use another --out")
-        for slot, fixed in meta["urls"].items():
-            if slot in urls:
-                extra = [url for url in urls[slot] if url not in fixed]
-                urls[slot] = (fixed + extra)[: max(per_target, len(fixed))]
-        meta["per_target"] = max(meta["per_target"], per_target)
+        for domain, fixed in pages_from_meta(meta).items():
+            if domain in plan:
+                extra = [page for page in plan[domain] if page not in fixed]
+                plan[domain] = (fixed + extra)[: max(len(plan[domain]), len(fixed))]
     for provider in providers:
         meta["providers"][provider.name] = provider.settings
-    for target in targets:
-        meta["targets"][target.slot] = target.protection
-        meta["urls"][target.slot] = urls[target.slot]
+    for domain, pages in plan.items():
+        meta["pages"][domain] = [asdict(page) for page in pages]
     run_dir.mkdir(parents=True, exist_ok=True)
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    return urls
+    return plan
 
 
 def recorded_keys(calls_path: Path) -> set[tuple[str, str, int]]:
@@ -129,25 +128,20 @@ def recorded_keys(calls_path: Path) -> set[tuple[str, str, int]]:
     for line in calls_path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         if not row.get("account_limit"):
-            keys.add((row["provider"], row["slot"], row["idx"]))
+            keys.add((row["provider"], row["domain"], row["idx"]))
     return keys
 
 
-def build_jobs(
-    providers: Sequence[Provider],
-    targets: Sequence[Target],
-    urls: Mapping[str, list[str]],
-    done: set[tuple[str, str, int]],
-) -> list[Job]:
-    """URL by URL, every provider in turn, so all providers work through the same URLs at about the same time."""
+def build_jobs(providers: Sequence[Provider], plan: Plan, done: set[tuple[str, str, int]]) -> list[Job]:
+    """Page by page, every provider in turn, so all providers work through the same URLs at about the same time."""
     jobs = []
-    per_target = max((len(u) for u in urls.values()), default=0)
-    for idx in range(per_target):
-        for target in targets:
-            if idx >= len(urls[target.slot]):
+    longest = max((len(pages) for pages in plan.values()), default=0)
+    for idx in range(longest):
+        for domain, pages in plan.items():
+            if idx >= len(pages):
                 continue
             for provider in providers:
-                job = Job(provider, target, idx, urls[target.slot][idx])
+                job = Job(provider, domain, idx, pages[idx])
                 if job.key not in done:
                     jobs.append(job)
     return jobs
@@ -204,7 +198,7 @@ class Run:
             fetched: Fetched | None = None
             error: str | None = None
             try:
-                fetched = await job.provider.fetch(client, job.url, self.env)
+                fetched = await job.provider.fetch(client, job.page.url, self.env)
             except httpx.HTTPError as exc:  # timeout, connection reset, DNS
                 error = f"{type(exc).__name__}: {exc}"[:200]
             secs = round(time.monotonic() - clock, 2)
@@ -220,15 +214,15 @@ class Run:
     ) -> None:
         status = fetched.status if fetched else None
         body = fetched.body if fetched else b""
-        body_path = self.run_dir / "bodies" / job.provider.name / f"{job.target.slot}-{job.idx:03d}.html.gz"
+        body_path = self.run_dir / "bodies" / job.provider.name / job.domain / f"{job.idx:03d}.html.gz"
         body_path.parent.mkdir(parents=True, exist_ok=True)
         body_path.write_bytes(gzip.compress(body))
-        verdict, reason = judge(job.target, job.url, status, body)
+        verdict, reason = judge(job.page, status, body)
         row: dict[str, Any] = {
             "provider": job.provider.name,
-            "slot": job.target.slot,
+            "domain": job.domain,
             "idx": job.idx,
-            "url": job.url,
+            "url": job.page.url,
             "started": started,
             "secs": secs,
             "status": status,
@@ -247,7 +241,7 @@ class Run:
             row["error_body"] = body[:ERROR_BODY_CHARS].decode("utf-8", "replace")
         with (self.run_dir / "calls.jsonl").open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
-        line = f"{job.provider.name:16} {job.target.slot:13} #{job.idx:<3} {status!s:>4} {len(body):>8}B {secs:6.1f}s"
+        line = f"{job.provider.name:16} {job.domain[:28]:28} #{job.idx:<3} {status!s:>4} {len(body):>8}B {secs:6.1f}s"
         line += f"  {verdict.value}" + (f" ({reason})" if reason else "")
         if error:
             line += f"  {error}"

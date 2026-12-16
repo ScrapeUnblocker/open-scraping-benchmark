@@ -12,14 +12,14 @@ a `200` with a challenge page or the wrong page counts as a failure.
 ## Disclosure
 
 This benchmark is maintained by [ScrapeUnblocker](https://www.scrapeunblocker.com), which is also one of the providers
-it measures. Everything needed to check our numbers is here: the targets and URL pools, the one content check applied
+it measures. Everything needed to check our numbers is here: the URL files and the tool that builds them, the one content check applied
 to every provider, each provider's exact settings, and every raw response a run saves. Anyone can repeat a run with
 their own keys, and providers are welcome to correct their own adapter by pull request.
 
 ## Providers
 
 Included are providers that sell their scraping API self-serve and pay as you go, with no monthly plan. Each one runs
-with a single configuration for every target: the one its documentation recommends for protected sites.
+with a single configuration for every site: the one its documentation recommends for protected sites.
 
 | Provider        | Settings                                         | Adapter                                                      | Keys                                      |
 | --------------- | ------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------- |
@@ -32,17 +32,19 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
 
 ## Method
 
-- **Targets.** One real site per anti-bot protection (Cloudflare, Akamai, DataDome, PerimeterX, Kasada, Imperva, F5),
-  defined in [`targets/targets.toml`](targets/targets.toml), each with a pool of 100+ real page URLs in
-  [`targets/urls/`](targets/urls). Reports name the protection, not the site.
-- **Fresh URLs, same for everyone.** Each run draws a new sample from every pool, seeded by the date by default.
-  Every provider gets the same URLs in the same order, interleaved, so all of them hit a page at about the same time.
-  The sample is saved in the run's `run.json`, and the same seed gives anyone the same URLs.
-- **One request per attempt.** No client-side retries and no target-specific tricks. The only exception is a
+- **A URL file.** A run is given a plain file of page URLs, one per line, grouped into sites by domain. A URL may
+  be followed by text its real page contains. [`examples/urls.txt`](examples/urls.txt) shows the format.
+- **Fresh pages.** `osb urls` builds a new file for a list of sites: item pages (products, listings, articles) from
+  each site's sitemaps, else from its home and category pages. Rebuilding before a run keeps the pages current.
+- **Same pages for everyone.** Every provider gets the same URLs in the same order, interleaved, so all of them hit
+  a page at about the same time. `--per-domain` samples from the file with a seed (today's date by default); the
+  pages used are saved in the run's `run.json`.
+- **One request per attempt.** No client-side retries and no site-specific tricks. The only exception is a
   provider's own `429` (its concurrency limit), which is waited out with backoff and not counted. Timeout: 180 s.
 - **Content check.** A call passes only when the provider answered `2xx` and the body is the real page: at least
-  3 KB, no known challenge or block page, and the target's marker present, usually the item id taken from the URL
-  itself. The rules are in [`src/osb/validate.py`](src/osb/validate.py), identical for every provider.
+  3 KB, no known challenge, block or login page, and the page's marker present: the text given in the file, else
+  the item id from the URL (`/p/123456`, `B0CX23V2ZK`, `?id=412345678`), else the URL's last path segment. The rules
+  are in [`src/osb/validate.py`](src/osb/validate.py), identical for every provider.
 - **Account problems are not failures.** An answer that means "out of credit" or "plan does not allow it" stops that
   provider for the run; such rows are left out of the results and sent again when the run is continued.
 - **Latency** is the median and p90 of successful calls only.
@@ -55,44 +57,46 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/ScrapeUnblocker/open-scraping-benchmark
 cd open-scraping-benchmark
 uv sync
-cp .env.example .env          # replace the your_... values with your own keys
-uv run osb providers          # which providers are ready
-uv run osb run --dry-run      # what a run would send; sends nothing
-uv run osb run                # writes results/<today>/
+cp .env.example .env                                    # replace the your_... values with your own keys
+uv run osb providers                                    # which providers are ready
+uv run osb urls examples/sites.txt --out urls.txt       # fresh pages for your sites (optional)
+uv run osb run urls.txt --dry-run                       # what a run would send; sends nothing
+uv run osb run urls.txt                                 # writes results/<today>/
 uv run osb report results/<today>
 ```
 
 Run it from any branch with your own keys. `.env` stays on your machine and is ignored by git; providers you have no
 key for are skipped.
 
-`osb run` options:
+`osb run URL_FILE` options:
 
-| Option             | Default                  | Meaning                      |
-| ------------------ | ------------------------ | ---------------------------- |
-| `--providers a,b`  | every provider with keys | providers to run             |
-| `--only slot,slot` | all targets              | target slots to run          |
-| `--per-target N`   | 10                       | URLs per target              |
-| `--seed S`         | today's date (UTC)       | URL sample seed              |
-| `--concurrency N`  | 2                        | calls in flight per provider |
-| `--out DIR`        | `results/<seed>`         | run directory                |
-| `--dry-run`        |                          | print the plan and stop      |
+| Option             | Default                  | Meaning                                 |
+| ------------------ | ------------------------ | --------------------------------------- |
+| `--providers a,b`  | every provider with keys | providers to run                        |
+| `--only site,site` | every site in the file   | sites to run                            |
+| `--per-domain N`   | all                      | pages per site, sampled from the file   |
+| `--seed S`         | today's date (UTC)       | sample seed                             |
+| `--concurrency N`  | 2                        | calls in flight per provider            |
+| `--out DIR`        | `results/<seed>`         | run directory                           |
+| `--dry-run`        |                          | print the plan and stop                 |
 
-A stopped run continues where it left off: run the same command again. A larger `--per-target` adds URLs to the
-same run.
+`osb urls SITES_FILE --out URL_FILE` takes one site per line and writes up to `--per-domain` (10) pages per site.
+Sites that refuse a direct request can be read through a provider with `--via <name>`; which pages are picked
+depends only on the site's own sitemaps and links.
 
-A run directory holds `run.json` (seed, settings, sampled URLs), `calls.jsonl` (one line per call) and `bodies/`
-(every response, gzipped). `osb report` scores the run from the saved bodies, so a corrected content check re-scores
-old runs, and writes `report.md`.
+A stopped run continues where it left off: run the same command again. A run directory holds `run.json` (seed,
+settings, pages), `calls.jsonl` (one line per call) and `bodies/` (every response, gzipped). `osb report` scores the
+run from the saved bodies, so a corrected content check re-scores old runs, and writes `report.md`.
 
 ## Roadmap
 
 - Published runs, with history across runs.
-- More targets, and a rotation rule announced in advance: targets every provider passes give way to harder ones.
+- A rotation rule announced in advance: sites every provider passes give way to harder ones.
 - Cost per 1,000 successful requests.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a provider, proposing a target, and the development setup.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a provider, reporting a misjudged site, and the development setup.
 Security issues: [SECURITY.md](SECURITY.md).
 
 ## License
