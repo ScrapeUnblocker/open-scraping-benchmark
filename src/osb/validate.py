@@ -29,6 +29,7 @@ BLOCK_TITLES = (
     "403 forbidden",
     "502 bad gateway",
     "504 gateway",
+    "доступ ограничен",
 )
 BLOCK_TEXTS = (
     "unable to give you access to our site",

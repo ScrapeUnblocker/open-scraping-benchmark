@@ -69,3 +69,7 @@ def test_missing_text_on_the_page_itself_is_still_the_wrong_page() -> None:
     same_place = page("Gifts", '<meta property="og:url" content="https://shop.example/gifts/blue-mug/">')
     assert judge(wanted, 200, same_place)[0] is Verdict.WRONG_PAGE
     assert judge(wanted, 200, page("Gifts"))[0] is Verdict.WRONG_PAGE
+
+
+def test_a_russian_security_check_is_blocked() -> None:
+    assert judge(LISTING, 200, page("Доступ ограничен: проверка безопасности", "123456"))[0] is Verdict.BLOCKED
