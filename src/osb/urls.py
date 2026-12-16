@@ -1,8 +1,10 @@
-"""Build a fresh URL file for a list of sites: pages from each site's sitemaps, or links on its home page.
+"""Build a fresh URL file for a list of sites: item pages from each site's sitemaps, its home page links,
+else a web search.
 
 Robots.txt, sitemaps and home pages are read directly first. A site that refuses that can be read through
 one of the providers (`--via`); which pages end up in the file does not depend on that provider, only on the
-site's own sitemaps and links.
+site's own sitemaps and links. When those give too few item pages, a provider's web search (`--search`) finds
+the site's pages that a search engine has indexed.
 """
 
 from __future__ import annotations
@@ -30,6 +32,8 @@ MAX_LIST_PAGES = 3
 """Category pages read from the home page when sitemaps and the home page give too few item pages."""
 MAX_SITEMAP_READS = 10
 """Sitemaps read per site before falling back to the home page."""
+SEARCH_PAGES = 3
+"""Result pages read per web search."""
 CANDIDATES_ENOUGH = 200
 SITE_CONCURRENCY = 6
 DETAIL = 2
@@ -58,6 +62,18 @@ SKIP_EXTENSIONS = (
 )  # fmt: skip
 
 
+@dataclass(frozen=True, slots=True)
+class Site:
+    domain: str
+    terms: str = ""
+    """Words added to the `site:` web search, e.g. `inurl:details` to reach the site's item pages. Words with their
+    own `site:` (e.g. `site:example.com/lot`) are the whole query. A site with words is searched first."""
+
+    @property
+    def query(self) -> str:
+        return self.terms if "site:" in self.terms else f"site:{self.domain} {self.terms}".strip()
+
+
 @dataclass(slots=True)
 class SiteUrls:
     domain: str
@@ -66,12 +82,29 @@ class SiteUrls:
 
 
 class Reader:
-    """Reads a URL as text: directly, then through the `via` provider when the site refuses."""
+    """Reads a URL as text: directly, then through the `via` provider when the site refuses. Searches through
+    the `searcher` provider."""
 
-    def __init__(self, client: httpx.AsyncClient, via: Provider | None, env: Mapping[str, str]) -> None:
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        via: Provider | None,
+        env: Mapping[str, str],
+        searcher: Provider | None = None,
+    ) -> None:
         self.client = client
         self.via = via
         self.env = env
+        self.searcher = searcher
+
+    async def search(self, query: str) -> list[str]:
+        """Result URLs of a web search through the `searcher` provider; none without one."""
+        if self.searcher is None or self.searcher.search is None:
+            return []
+        try:
+            return await self.searcher.search(self.client, query, SEARCH_PAGES, self.env)
+        except httpx.HTTPError:
+            return []
 
     async def read(self, url: str, *, expect: str | None = None) -> str | None:
         """The text at `url`, or None. `expect` is a substring a usable answer contains (e.g. `<loc>`)."""
@@ -155,7 +188,7 @@ def is_candidate(url: str, domain: str) -> bool:
     if parts.scheme not in {"http", "https"} or not same_site(url, domain):
         return False
     path = parts.path.lower()
-    if path.endswith(SKIP_EXTENSIONS) or "sitemap" in path or "/." in path:
+    if path.endswith(SKIP_EXTENSIONS) or "sitemap" in path or "/." in path or "&" in path or "=" in path:
         return False
     if any(word in path for word in SKIP_PATH_WORDS) or SESSION_QUERY.search(parts.query):
         return False
@@ -167,8 +200,9 @@ def links(page: str, base: str) -> list[str]:
     return [urljoin(base, html.unescape(href.strip())) for href in hrefs]
 
 
-async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -> SiteUrls:
+async def collect(reader: Reader, site: Site, count: int, rng: random.Random) -> SiteUrls:
     """Up to `count` item pages of the site, the most item-like first, picked at random among equals."""
+    domain = site.domain
     home = f"https://{domain}/"
     candidates: dict[str, int] = {}
     sources: list[str] = []
@@ -186,10 +220,12 @@ async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -
     def items() -> int:
         return sum(score >= DETAIL for score in candidates.values())
 
+    if site.terms:
+        add(await reader.search(site.query), f'search "{site.query}"')
     robots = await reader.read(urljoin(home, "/robots.txt"), expect="")
     queue = sitemaps_in_robots(robots or "") or [urljoin(home, "/sitemap.xml")]
     reads = 0
-    while queue and reads < MAX_SITEMAP_READS and items() < CANDIDATES_ENOUGH:
+    while queue and reads < MAX_SITEMAP_READS and items() < (count if site.terms else CANDIDATES_ENOUGH):
         sitemap = queue.pop(0)
         reads += 1
         xml = await reader.read(sitemap, expect="<loc>")
@@ -207,6 +243,8 @@ async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -
         html_text = await page(home)
         if html_text:
             home_links += add(links(html_text, home), label)
+    if items() < count and not site.terms:
+        add(await reader.search(site.query), f'search "{site.query}"')
     lists = [url for url in dict.fromkeys(home_links) if detail_score(url) < DETAIL]
     rng.shuffle(lists)
     lists.sort(key=lambda url: any(hint in url.lower() for hint in LIST_PATH_HINTS), reverse=True)
@@ -224,34 +262,41 @@ async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -
 
 
 async def build(
-    domains: Sequence[str], count: int, seed: str, via: Provider | None, env: Mapping[str, str]
+    sites: Sequence[Site],
+    count: int,
+    seed: str,
+    via: Provider | None,
+    env: Mapping[str, str],
+    searcher: Provider | None = None,
 ) -> list[SiteUrls]:
     limit = asyncio.Semaphore(SITE_CONCURRENCY)
     async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
-        reader = Reader(client, via, env)
+        reader = Reader(client, via, env, searcher)
 
-        async def one(domain: str) -> SiteUrls:
+        async def one(site: Site) -> SiteUrls:
             async with limit:
-                return await collect(reader, domain, count, random.Random(f"{seed}/{domain}"))
+                return await collect(reader, site, count, random.Random(f"{seed}/{site.domain}"))
 
-        return list(await asyncio.gather(*(one(domain) for domain in domains)))
+        return list(await asyncio.gather(*(one(site) for site in sites)))
 
 
-def parse_domains(text: str) -> list[str]:
-    """One site per line, as a domain or a URL; `#` starts a comment."""
-    domains = []
+def parse_sites(text: str) -> list[Site]:
+    """One site per line, as a domain or a URL, optionally followed by search words; `#` starts a comment."""
+    sites: dict[str, Site] = {}
     for raw in text.splitlines():
-        line = raw.split("#", 1)[0].strip()
-        if line:
-            domains.append((urlsplit(line).hostname or "") if "://" in line else line.strip("/").lower())
-    return list(dict.fromkeys(d for d in domains if d))
+        first, _, terms = raw.split("#", 1)[0].strip().partition(" ")
+        domain = (urlsplit(first).hostname or "") if "://" in first else first.strip("/").lower()
+        if domain and domain not in sites:
+            sites[domain] = Site(domain, terms.strip())
+    return list(sites.values())
 
 
 def render_file(sites: Sequence[SiteUrls], count: int) -> str:
     built = datetime.now(UTC).date().isoformat()
     out = [
         "# Open Scraping Benchmark URL file",
-        f"# Built {built} by `osb urls`: up to {count} pages per site from its sitemaps, else its home page links.",
+        f"# Built {built} by `osb urls`: up to {count} item pages per site from its sitemaps, its home page links,",
+        "# else a web search.",
         "",
     ]
     for site in sites:

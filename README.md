@@ -35,8 +35,9 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
 - **A URL file.** A run is given a plain file of page URLs, one per line, grouped into sites by domain. A URL may
   be followed by text its real page contains. [`examples/urls.txt`](examples/urls.txt) shows the format.
 - **Fresh pages.** `osb urls` builds a new file for a list of sites: item pages (products, listings, articles; pages that name
-  one item by an id) from each site's sitemaps, else from its home and category pages. List and search pages are
-  never picked. Rebuilding before a run keeps the pages current.
+  one item by an id) from each site's sitemaps, else from its home page, a web search for the site's pages, and its
+  category pages. List and search pages are never picked. Sitemaps come first because they list what is on sale
+  now; a search engine's index also holds sold and removed items. Rebuilding before a run keeps the pages current.
 - **Same pages for everyone.** Every provider gets the same URLs in the same order, interleaved, so all of them hit
   a page at about the same time. `--per-domain` samples from the file with a seed (today's date by default); the
   pages used are saved in the run's `run.json`.
@@ -86,7 +87,12 @@ key for are skipped.
 
 `osb urls SITES_FILE --out URL_FILE` takes one site per line and writes up to `--per-domain` (10) pages per site.
 Sites that refuse a direct request can be read through a provider with `--via <name>`; which pages are picked
-depends only on the site's own sitemaps and links.
+depends only on the site's own sitemaps and links. With `--search <name>`, sites are also searched through that
+provider's web search API: `site:<domain>` plus any words after the domain on its line, such as
+`suchen.mobile.de inurl:details`, or only those words when they hold their own `site:` (`copart.com
+site:copart.com/lot`). A site with search words is searched first; any other site only when its own pages give too
+few item pages. The query and the source of each site's pages are written into the URL file. Only providers with a
+search API can be named (`scrapeunblocker` today).
 
 A stopped run continues where it left off: run the same command again. A run directory holds `run.json` (seed,
 settings, pages), `calls.jsonl` (one line per call) and `bodies/` (every response, gzipped). `osb report` scores the

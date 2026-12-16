@@ -82,6 +82,28 @@ def test_scrapeunblocker_request_and_origin_status() -> None:
     assert fetched == Fetched(200, b"<html>page</html>", origin_status=404)
 
 
+def test_scrapeunblocker_search_returns_result_urls_in_rank_order() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        organic = [{"url": "https://example.com/p/1"}, {"title": "no url"}, {"url": "https://example.com/p/2"}]
+        return httpx.Response(200, json={"keyword": "x", "organic": organic})
+
+    async def go(handler: Handler) -> list[str]:
+        provider = get_provider("scrapeunblocker")
+        assert provider.search is not None
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await provider.search(client, "site:example.com", 3, KEYS)
+
+    assert asyncio.run(go(handler)) == ["https://example.com/p/1", "https://example.com/p/2"]
+    assert seen[0].method == "POST"
+    assert seen[0].url.path == "/serpApi"
+    assert seen[0].url.params["keyword"] == "site:example.com"
+    assert seen[0].url.params["pages_to_check"] == "3"
+    assert asyncio.run(go(lambda _request: httpx.Response(429, json={"detail": "busy"}))) == []
+
+
 def test_brightdata_request() -> None:
     seen: list[httpx.Request] = []
 

@@ -1,4 +1,4 @@
-"""Building a URL file: item pages from sitemaps first, then home and category pages; a provider only when refused."""
+"""Building a URL file: item pages from sitemaps first, then home pages, a web search and category pages."""
 
 import asyncio
 import random
@@ -7,7 +7,7 @@ from collections.abc import Mapping
 import httpx
 
 from osb.providers import Fetched, Provider
-from osb.urls import Reader, SiteUrls, collect, detail_score, normalize, parse_domains, render_file
+from osb.urls import Reader, Site, SiteUrls, collect, detail_score, is_candidate, normalize, parse_sites, render_file
 
 SITE = "https://shop-example.com"
 ITEMS = [f"{SITE}/p/{n:06d}" for n in range(1, 31)]
@@ -28,15 +28,17 @@ def anchors(urls: list[str]) -> str:
 Routes = dict[str, tuple[int, str]]
 
 
-def site(routes: Routes, via: Provider | None = None, count: int = 10) -> SiteUrls:
+def site(
+    routes: Routes, via: Provider | None = None, count: int = 10, searcher: Provider | None = None, terms: str = ""
+) -> SiteUrls:
     def handler(request: httpx.Request) -> httpx.Response:
         status, body = routes.get(str(request.url), (404, "not found"))
         return httpx.Response(status, text=body)
 
     async def go() -> SiteUrls:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            reader = Reader(client, via, {})
-            return await collect(reader, "shop-example.com", count, random.Random("seed"))
+            reader = Reader(client, via, {}, searcher)
+            return await collect(reader, Site("shop-example.com", terms), count, random.Random("seed"))
 
     return asyncio.run(go())
 
@@ -82,6 +84,44 @@ def test_provider_reads_only_what_the_site_refuses() -> None:
     assert len(result.urls) == 10
 
 
+def searching(results: list[str], asked: list[str]) -> Provider:
+    async def fetch(_client: httpx.AsyncClient, _url: str, _env: Mapping[str, str]) -> Fetched:
+        raise AssertionError("the searcher only searches here")
+
+    async def search(_client: httpx.AsyncClient, query: str, _pages: int, _env: Mapping[str, str]) -> list[str]:
+        asked.append(query)
+        return results
+
+    return Provider("search", "Search", (), "fake", "https://example.com", fetch, search)
+
+
+def test_search_fills_in_a_site_without_item_pages_of_its_own() -> None:
+    asked: list[str] = []
+    found = [f"{SITE}/", f"{SITE}/c/toys", "https://other.com/p/123456", *ITEMS[:12]]
+    routes: Routes = {f"{SITE}/": (200, anchors([f"{SITE}/c/toys"]))}
+    result = site(routes, searcher=searching(found, asked), terms="inurl:p")
+    assert asked == ["site:shop-example.com inurl:p"]
+    assert len(result.urls) == 10
+    assert set(result.urls) <= set(ITEMS[:12])
+    assert result.source.endswith('search "site:shop-example.com inurl:p"')
+
+
+def test_a_site_with_search_words_is_searched_before_its_sitemaps() -> None:
+    asked: list[str] = []
+    found = [f"{SITE}/lot/{n:08d}" for n in range(1, 13)]
+    routes: Routes = {f"{SITE}/sitemap.xml": (200, urlset(ITEMS))}
+    result = site(routes, searcher=searching(found, asked), terms="site:shop-example.com/lot")
+    assert asked == ["site:shop-example.com/lot"]
+    assert set(result.urls) <= set(found)
+
+
+def test_no_search_when_the_site_gives_enough_item_pages() -> None:
+    asked: list[str] = []
+    routes: Routes = {f"{SITE}/sitemap.xml": (200, urlset(ITEMS))}
+    assert len(site(routes, searcher=searching(ITEMS, asked)).urls) == 10
+    assert asked == []
+
+
 def test_a_site_with_only_list_pages_gives_no_pages() -> None:
     routes: Routes = {f"{SITE}/": (200, anchors([f"{SITE}/c/toys", f"{SITE}/search?q=lego", f"{SITE}/blog/winter"]))}
     assert site(routes).urls == []
@@ -94,14 +134,18 @@ def test_nothing_readable_gives_an_empty_site() -> None:
 def test_item_urls_drop_tracking_queries_and_score_above_lists() -> None:
     assert normalize(f"{SITE}/listing/4576351772/mug?click_key=abc#reviews") == f"{SITE}/listing/4576351772/mug"
     assert normalize(f"{SITE}/details.html?id=412345678") == f"{SITE}/details.html?id=412345678"
+    assert not is_candidate(f"{SITE}/offer/546319655969.html&scm=1007.45324&pvid=7ce7", "shop-example.com")
     assert detail_score(f"{SITE}/p/123456") > detail_score(f"{SITE}/search?q=toys")
 
 
-def test_domains_file_and_rendered_url_file() -> None:
-    assert parse_domains("# top sites\nshop-example.com\nhttps://www.other.com/x  # note\nshop-example.com\n") == [
-        "shop-example.com",
-        "www.other.com",
+def test_sites_file_and_rendered_url_file() -> None:
+    text = "# top sites\nshop-example.com\nhttps://www.other.com/x  # note\nads.example.co.uk  inurl:details  \n"
+    assert parse_sites(text + "shop-example.com inurl:p\n") == [
+        Site("shop-example.com"),
+        Site("www.other.com"),
+        Site("ads.example.co.uk", "inurl:details"),
     ]
+    assert Site("ads.example.co.uk", "inurl:details").query == "site:ads.example.co.uk inurl:details"
     text = render_file([SiteUrls("shop-example.com", ITEMS[:2], "sitemap x")], 10)
     assert "# shop-example.com: 2 from sitemap x" in text
     assert ITEMS[0] in text.splitlines()

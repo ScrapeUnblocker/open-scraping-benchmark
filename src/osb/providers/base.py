@@ -25,6 +25,12 @@ class Fetched:
 Fetch = Callable[[httpx.AsyncClient, str, Mapping[str, str]], Awaitable[Fetched]]
 """Send one request for `url` through the provider; keys come from the mapping."""
 
+Search = Callable[[httpx.AsyncClient, str, int, Mapping[str, str]], Awaitable[list[str]]]
+"""Run one web search for a query, `pages` result pages deep; the result URLs in rank order.
+
+Used only to build URL files (`osb urls --search`), never in a benchmark run.
+"""
+
 
 @dataclass(frozen=True, slots=True)
 class Provider:
@@ -39,6 +45,8 @@ class Provider:
     docs_url: str
     """The provider documentation the settings follow."""
     fetch: Fetch
+    search: Search | None = None
+    """The provider's web search API, when it has one."""
 
 
 def json_object(response: httpx.Response) -> Mapping[str, object] | None:

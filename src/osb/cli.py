@@ -17,7 +17,7 @@ from osb.providers import PROVIDERS, Provider, get_provider, missing_keys, readi
 from osb.report import load_calls, render
 from osb.runner import Run, build_jobs, open_run, recorded_keys
 from osb.targets import Target, load_url_file
-from osb.urls import build, parse_domains, render_file
+from osb.urls import build, parse_sites, render_file
 
 DEFAULT_CONCURRENCY = 2
 DEFAULT_PER_DOMAIN = 10
@@ -34,12 +34,15 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     commands.add_parser("providers", help="show which providers have their keys set")
 
     urls = commands.add_parser("urls", help="build a URL file from a list of sites")
-    urls.add_argument("domains", type=Path, help="file with one site per line")
+    urls.add_argument("sites", type=Path, help="file with one site per line, optionally with search words")
     urls.add_argument("--out", type=Path, required=True, help="URL file to write")
     urls.add_argument(
         "--per-domain", type=int, default=DEFAULT_PER_DOMAIN, help="pages per site (default: %(default)s)"
     )
     urls.add_argument("--via", help="provider that reads sites refusing a direct request (default: none)")
+    urls.add_argument(
+        "--search", help="provider whose web search fills in sites that give too few item pages (default: none)"
+    )
     urls.add_argument("--seed", default=today(), help="which pages to pick (default: today)")
 
     run = commands.add_parser("run", help="run the benchmark on a URL file, or continue a stopped run")
@@ -89,9 +92,17 @@ def choose_targets(path: Path, only: str | None) -> list[Target]:
 
 def urls_command(args: argparse.Namespace) -> int:
     via = choose_providers(args.via)[0] if args.via else None
-    domains = parse_domains(args.domains.read_text(encoding="utf-8"))
-    print(f"Reading {len(domains)} sites" + (f", via {via.name} where refused" if via else ""))
-    sites = asyncio.run(build(domains, args.per_domain, args.seed, via, os.environ))
+    searcher = choose_providers(args.search)[0] if args.search else None
+    if searcher is not None and searcher.search is None:
+        with_search = ", ".join(p.name for p in PROVIDERS if p.search is not None) or "none"
+        raise SystemExit(f"{searcher.name} has no web search; providers with one: {with_search}")
+    wanted = parse_sites(args.sites.read_text(encoding="utf-8"))
+    print(
+        f"Reading {len(wanted)} sites"
+        + (f", via {via.name} where refused" if via else "")
+        + (f", searching through {searcher.name} where short" if searcher else "")
+    )
+    sites = asyncio.run(build(wanted, args.per_domain, args.seed, via, os.environ, searcher))
     args.out.write_text(render_file(sites, args.per_domain), encoding="utf-8")
     short = [site for site in sites if len(site.urls) < args.per_domain]
     for site in short:

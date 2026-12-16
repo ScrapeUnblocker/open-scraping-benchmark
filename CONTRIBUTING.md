@@ -36,6 +36,9 @@ The provider must sell its API self-serve and pay as you go, with no monthly pla
 
 `uv run pytest` fails and names the file if any of steps 2 to 4 is missing.
 
+A provider with a web search API may also set `search=` on its `Provider`: a function that returns the result URLs
+for a query. It is used only by `osb urls --search` to find a site's pages, never in a benchmark run.
+
 ## URL files and the content check
 
 A run takes any URL file (see `examples/urls.txt`). If the content check misjudges real pages of a site, or
