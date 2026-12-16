@@ -21,6 +21,12 @@ ID_DIGITS = 5
 """A digit run this long in the path is an item id; real pages repeat it (canonical link, data, breadcrumbs)."""
 MIN_SLUG = 4
 CODE_LENGTH = (6, 24)
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec")
+UNITS = ("km", "mi", "kw", "hp", "ps", "cc", "kg", "mb", "gb", "tb", "mah", "mm", "cm", "ml", "hz", "mhz", "ghz", "fps")
+NOT_ID_WORDS = frozenset(MONTHS + UNITS)
+"""Words that make a number a date or a measure, not an item id."""
+TRACKING_KEYS = ("utm_", "gclid", "fbclid", "msclkid", "click_key", "ref", "src", "campaign")
+"""Query keys that say where a visitor came from, never which item they look at."""
 PAGE_EXTENSIONS = (".html", ".htm", ".php", ".aspx", ".jsp")
 
 _extract = tldextract.TLDExtract(suffix_list_urls=())  # bundled public suffix list, no network
@@ -53,23 +59,39 @@ def registrable(host: str) -> str:
 
 def item_id(path: str) -> str | None:
     """An id-like token in a URL path: the longest digit run of ID_DIGITS or more, else a short mixed
-    letter-and-digit code such as a SKU (JR8798, B0CX23V2ZK). None when the path has neither."""
+    letter-and-digit code such as a SKU (JR8798, B0CX23V2ZK, ID6IdJFe). None when the path has neither."""
     tokens = [t for t in re.split(r"[/\-_.+,=;]", path.lower()) if t]
     digit_runs: list[str] = [run for t in tokens for run in re.findall(rf"\d{{{ID_DIGITS},}}", t)]
     if digit_runs:
         return max(digit_runs, key=len)
-    codes = [t for t in tokens if CODE_LENGTH[0] <= len(t) <= CODE_LENGTH[1] and t.isalnum() and is_code(t)]
+    codes = [
+        t
+        for t in tokens
+        if CODE_LENGTH[0] <= len(t) <= CODE_LENGTH[1] and t.isalnum() and (is_code(t) or is_tagged_id(t))
+    ]
     return codes[-1] if codes else None
 
 
 def is_code(token: str) -> bool:
+    """Letters and digits together, but not a number with a unit or a date (4400km, dec2026, 2026dec)."""
     digits = sum(c.isdigit() for c in token)
-    return digits >= 2 and any(c.isalpha() for c in token)
+    if digits < 2 or not any(c.isalpha() for c in token):
+        return False
+    split = re.fullmatch(r"([a-z]+)(\d+)|(\d+)([a-z]+)", token)
+    return not (split and (split.group(1) or split.group(4)) in NOT_ID_WORDS)
+
+
+def is_tagged_id(token: str) -> bool:
+    """An `id`-prefixed code such as ID6IdJFe, which carries a single digit."""
+    rest = token.removeprefix("id")
+    return rest != token and len(rest) >= 4 and rest.isalnum() and not rest.isalpha() and not rest.isdigit()
 
 
 def query_id(url: str) -> str | None:
     """An id-like query value, for sites that name the item in the query (details.html?id=123456)."""
-    for _key, value in parse_qsl(urlsplit(url).query):
+    for key, value in parse_qsl(urlsplit(url).query):
+        if key.lower().startswith(TRACKING_KEYS):
+            continue
         found = item_id(value)
         if found:
             return found

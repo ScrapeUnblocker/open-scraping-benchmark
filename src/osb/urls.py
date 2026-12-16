@@ -168,7 +168,7 @@ def links(page: str, base: str) -> list[str]:
 
 
 async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -> SiteUrls:
-    """Up to `count` pages of the site, item pages first, picked at random among equals."""
+    """Up to `count` item pages of the site, the most item-like first, picked at random among equals."""
     home = f"https://{domain}/"
     candidates: dict[str, int] = {}
     sources: list[str] = []
@@ -216,7 +216,7 @@ async def collect(reader: Reader, domain: str, count: int, rng: random.Random) -
         html_text = await reader.read(url, expect="href")
         if html_text:
             add(links(html_text, url), "category pages")
-    pool = list(candidates)
+    pool = [url for url, score in candidates.items() if score >= DETAIL]
     rng.shuffle(pool)
     pool.sort(key=lambda url: candidates[url], reverse=True)
     unique = list(dict.fromkeys(sources))

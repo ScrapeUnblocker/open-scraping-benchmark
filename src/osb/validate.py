@@ -15,6 +15,7 @@ BLOCK_TITLES = (
     "just a moment",
     "attention required",
     "access denied",
+    "access blocked",
     "are you a human",
     "verify you are human",
     "pardon our interruption",

@@ -21,9 +21,26 @@ from osb.validate import Verdict, judge
 class Call:
     provider: str
     domain: str
+    idx: int
+    status: int | None
     secs: float
     verdict: Verdict
     reason: str
+
+    @property
+    def page(self) -> tuple[str, int]:
+        return self.domain, self.idx
+
+
+GONE_STATUSES = frozenset({404, 410})
+
+
+def gone_pages(calls: Sequence[Call]) -> set[tuple[str, int]]:
+    """Pages the site no longer has: some provider was told 404 or 410 and no provider got the real page.
+    They are left out of every provider's totals, so a stale URL costs nobody anything."""
+    told_gone = {call.page for call in calls if call.status in GONE_STATUSES}
+    fetched = {call.page for call in calls if call.verdict is Verdict.OK}
+    return told_gone - fetched
 
 
 def load_calls(run_dir: Path) -> list[Call]:
@@ -37,7 +54,8 @@ def load_calls(run_dir: Path) -> list[Call]:
             continue
         body = gzip.decompress((run_dir / row["body"]).read_bytes())
         verdict, reason = judge(Page(row["url"], expects.get(row["url"])), row["status"], body)
-        calls.append(Call(row["provider"], row["domain"], row["secs"], verdict, reason))
+        status = row.get("origin_status") or row["status"]
+        calls.append(Call(row["provider"], row["domain"], row["idx"], status, row["secs"], verdict, reason))
     return calls
 
 
@@ -95,8 +113,10 @@ def seconds(value: float | None) -> str:
     return "-" if value is None else f"{value:.1f} s"
 
 
-def render(meta: Mapping[str, Any], calls: Sequence[Call]) -> str:
+def render(meta: Mapping[str, Any], all_calls: Sequence[Call]) -> str:
     """The run report as Markdown."""
+    gone = gone_pages(all_calls)
+    calls = [call for call in all_calls if call.page not in gone]
     summaries = summarize(calls)
     providers = [s.provider for s in summaries]
     domains = [domain for domain in meta["pages"] if any(call.domain == domain for call in calls)]
@@ -104,6 +124,9 @@ def render(meta: Mapping[str, Any], calls: Sequence[Call]) -> str:
         "# Open Scraping Benchmark run",
         "",
         f"Seed `{meta['seed']}`, {len(domains)} sites, started {meta['started']}.",
+        "",
+        f"Pages gone from their site (404 or 410, and no provider got the real page), left out of every total: "
+        f"{len(gone)}.",
         "",
         "## Totals",
         "",

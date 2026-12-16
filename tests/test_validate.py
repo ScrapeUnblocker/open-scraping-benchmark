@@ -23,6 +23,10 @@ def test_challenge_page_is_blocked_even_when_large() -> None:
     assert judge(LISTING, 200, page("Just a moment...", "123456"))[0] is Verdict.BLOCKED
 
 
+def test_access_blocked_title_is_blocked() -> None:
+    assert judge(LISTING, 200, page("Access blocked | Shop", "123456"))[0] is Verdict.BLOCKED
+
+
 def test_small_body_is_blocked() -> None:
     assert judge(LISTING, 200, b"<title>Mug</title>123456")[0] is Verdict.BLOCKED
 

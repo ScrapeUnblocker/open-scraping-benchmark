@@ -37,6 +37,8 @@ def test_a_line_that_is_not_a_url_is_refused() -> None:
         ("https://www.adidas.com/us/country-ii-shoes/JR8798.html", "jr8798"),
         ("https://www.amazon.com/Echo-Dot/dp/B0CX23V2ZK/ref=sr_1_1", "b0cx23v2zk"),
         ("https://suchen.mobile.de/fahrzeuge/details.html?id=412345678", "412345678"),
+        ("https://www.otomoto.pl/oferta/honda-hornet-sp-4400km-raty-ID6IdJFe.html", "id6idjfe"),
+        ("https://www.shop.example/sell/?utm_campaign=carousel-2026-sep-ab12cd", "sell"),
         ("https://distiller.com/spirits/new-riff-bourbon", "new-riff-bourbon"),
         ("https://www.shop.example/", None),
         ("https://www.shop.example/de", None),
@@ -49,6 +51,16 @@ def test_url_marker(url: str, marker: str | None) -> None:
 def test_item_id_ignores_years_and_short_codes() -> None:
     assert item_id("/news/2026/12/fire") is None
     assert item_id("/s40-pro") is None
+
+
+@pytest.mark.parametrize("token", ["4400km", "dec2026", "2026dec", "150hp", "256gb"])
+def test_dates_and_measures_are_not_ids(token: str) -> None:
+    assert item_id(f"/offer/honda-hornet-{token}-raty") is None
+
+
+def test_a_listing_with_mileage_in_its_slug_is_known_by_its_code() -> None:
+    url = "https://www.otomoto.pl/motocykle/oferta/honda-hornet-4400km-raty-ID6HGx3d.html"
+    assert url_marker(url) == "id6hgx3d"
 
 
 def test_site_of_uses_the_registrable_domain() -> None:

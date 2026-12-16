@@ -82,6 +82,11 @@ def test_provider_reads_only_what_the_site_refuses() -> None:
     assert len(result.urls) == 10
 
 
+def test_a_site_with_only_list_pages_gives_no_pages() -> None:
+    routes: Routes = {f"{SITE}/": (200, anchors([f"{SITE}/c/toys", f"{SITE}/search?q=lego", f"{SITE}/blog/winter"]))}
+    assert site(routes).urls == []
+
+
 def test_nothing_readable_gives_an_empty_site() -> None:
     assert site({}) == SiteUrls("shop-example.com", [], "nothing")
 
