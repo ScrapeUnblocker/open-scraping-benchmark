@@ -36,9 +36,10 @@ GONE_STATUSES = frozenset({404, 410})
 
 
 def gone_pages(calls: Sequence[Call]) -> set[tuple[str, int]]:
-    """Pages the site no longer has: some provider was told 404 or 410 and no provider got the real page.
-    They are left out of every provider's totals, so a stale URL costs nobody anything."""
-    told_gone = {call.page for call in calls if call.status in GONE_STATUSES}
+    """Pages the site no longer has: some provider was told 404 or 410, or was shown another page the site names
+    in its canonical link (Verdict.MOVED), and no provider got the real page. They are left out of every
+    provider's totals, so a stale URL costs nobody anything."""
+    told_gone = {call.page for call in calls if call.status in GONE_STATUSES or call.verdict is Verdict.MOVED}
     fetched = {call.page for call in calls if call.verdict is Verdict.OK}
     return told_gone - fetched
 
@@ -94,7 +95,7 @@ def summarize(calls: Sequence[Call]) -> list[Summary]:
                 calls=len(own),
                 ok=counts[Verdict.OK],
                 blocked=counts[Verdict.BLOCKED],
-                wrong_page=counts[Verdict.WRONG_PAGE],
+                wrong_page=counts[Verdict.WRONG_PAGE] + counts[Verdict.MOVED],
                 provider_error=counts[Verdict.PROVIDER_ERROR],
                 median_ok_secs=statistics.median(ok_secs) if ok_secs else None,
                 p90_ok_secs=percentile(ok_secs, 0.9) if ok_secs else None,
@@ -125,8 +126,8 @@ def render(meta: Mapping[str, Any], all_calls: Sequence[Call]) -> str:
         "",
         f"Seed `{meta['seed']}`, {len(domains)} sites, started {meta['started']}.",
         "",
-        f"Pages gone from their site (404 or 410, and no provider got the real page), left out of every total: "
-        f"{len(gone)}.",
+        "Pages gone from their site (404 or 410, or the site showed another of its pages in their place, and no "
+        f"provider got the real page), left out of every total: {len(gone)}.",
         "",
         "## Totals",
         "",

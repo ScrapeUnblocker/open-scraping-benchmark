@@ -7,7 +7,19 @@ from collections.abc import Mapping
 import httpx
 
 from osb.providers import Fetched, Provider
-from osb.urls import Reader, Site, SiteUrls, collect, detail_score, is_candidate, normalize, parse_sites, render_file
+from osb.urls import (
+    Reader,
+    Site,
+    SiteUrls,
+    collect,
+    detail_score,
+    is_candidate,
+    most_common_shape,
+    normalize,
+    parse_sites,
+    render_file,
+    sitemap_score,
+)
 
 SITE = "https://shop-example.com"
 ITEMS = [f"{SITE}/p/{n:06d}" for n in range(1, 31)]
@@ -149,3 +161,34 @@ def test_sites_file_and_rendered_url_file() -> None:
     text = render_file([SiteUrls("shop-example.com", ITEMS[:2], "sitemap x")], 10)
     assert "# shop-example.com: 2 from sitemap x" in text
     assert ITEMS[0] in text.splitlines()
+
+
+def test_location_and_search_sitemaps_are_not_read_for_pages() -> None:
+    towns = [f"{SITE}/livada_{n}/" for n in range(92700, 92720)]
+    routes: Routes = {
+        f"{SITE}/robots.txt": (200, f"Sitemap: {SITE}/sitemap.xml\n"),
+        f"{SITE}/sitemap.xml": (200, index([f"{SITE}/sitemap-locations.xml", f"{SITE}/sitemap_busca_0.xml"])),
+        f"{SITE}/sitemap-locations.xml": (200, urlset(towns)),
+        f"{SITE}/sitemap_busca_0.xml": (200, urlset(towns)),
+    }
+    assert site(routes).urls == []
+    assert sitemap_score(f"{SITE}/sitemap/site/business_centers_0.xml.gz") < sitemap_score(
+        f"{SITE}/sitemap/site/item_akvarium_92_0.xml.gz"
+    )
+
+
+def test_pages_of_another_shape_such_as_a_dealer_are_left_out() -> None:
+    cars = [f"{SITE}/toyota/rav4/hybrid-{n}/details.html" for n in range(44222500, 44222510)]
+    dealer = f"{SITE}/aanbieder/mulders-nijmegen-13267/details.html"
+    routes: Routes = {f"{SITE}/": (200, anchors([dealer, *cars]))}
+    assert sorted(site(routes).urls) == sorted(cars)
+    assert most_common_shape([dealer, *cars[:3]], 3) == cars[:3]
+    assert most_common_shape([dealer, *cars[:3]], 4) == [dealer, *cars[:3]]
+
+
+def test_a_word_excluded_from_the_search_is_left_out_everywhere() -> None:
+    cars = [f"{SITE}/toyota/rav4/hybrid-{n}/details.html" for n in range(44222500, 44222503)]
+    dealers = [f"{SITE}/aanbieder/dealer-{n}/details.html" for n in range(13260, 13272)]
+    routes: Routes = {f"{SITE}/": (200, anchors([*dealers, *cars]))}
+    assert sorted(site(routes, terms="inurl:details -inurl:aanbieder").urls) == sorted(cars)
+    assert Site("a.example", "-inurl:Dealer inurl:x -inurl:seller").excluded == ("dealer", "seller")

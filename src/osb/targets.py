@@ -58,16 +58,16 @@ def registrable(host: str) -> str:
 
 
 def item_id(path: str) -> str | None:
-    """An id-like token in a URL path: the longest digit run of ID_DIGITS or more, else a short mixed
-    letter-and-digit code such as a SKU (JR8798, B0CX23V2ZK, ID6IdJFe). None when the path has neither."""
-    tokens = [t for t in re.split(r"[/\-_.+,=;]", path.lower()) if t]
+    """An id-like token in a URL path, lower-cased: the longest digit run of ID_DIGITS or more, else a short mixed
+    letter-and-digit code such as a SKU (JR8798, B0CX23V2ZK, ID6IdJFe, IDkUuIf). None when the path has neither."""
+    tokens = [t for t in re.split(r"[/\-_.+,=;]", path) if t]
     digit_runs: list[str] = [run for t in tokens for run in re.findall(rf"\d{{{ID_DIGITS},}}", t)]
     if digit_runs:
         return max(digit_runs, key=len)
     codes = [
-        t
+        t.lower()
         for t in tokens
-        if CODE_LENGTH[0] <= len(t) <= CODE_LENGTH[1] and t.isalnum() and (is_code(t) or is_tagged_id(t))
+        if CODE_LENGTH[0] <= len(t) <= CODE_LENGTH[1] and t.isalnum() and (is_code(t.lower()) or is_tagged_id(t))
     ]
     return codes[-1] if codes else None
 
@@ -82,9 +82,15 @@ def is_code(token: str) -> bool:
 
 
 def is_tagged_id(token: str) -> bool:
-    """An `id`-prefixed code such as ID6IdJFe, which carries a single digit."""
-    rest = token.removeprefix("id")
-    return rest != token and len(rest) >= 4 and rest.isalnum() and not rest.isalpha() and not rest.isdigit()
+    """An `ID`-prefixed code: ID6IdJFe carries a single digit, IDkUuIf none, so it is told from a word such as
+    IDentity by its mixed case. Needs the token as the URL spells it."""
+    if token[:2].lower() != "id":
+        return False
+    rest = token[2:]
+    if len(rest) < 4 or not rest.isalnum() or rest.isdigit():
+        return False
+    mixed_case = any(c.isupper() for c in rest) and any(c.islower() for c in rest)
+    return any(c.isdigit() for c in rest) or (token[:2] == "ID" and mixed_case)
 
 
 def query_id(url: str) -> str | None:

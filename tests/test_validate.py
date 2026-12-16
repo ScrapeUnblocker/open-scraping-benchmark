@@ -54,3 +54,18 @@ def test_home_page_without_a_marker_needs_only_a_real_page() -> None:
 def test_slug_marker_matches_percent_encoded_links() -> None:
     slug = Page("https://shop.example/a/žalias-auto")
     assert judge(slug, 200, page("Auto", '<a href="/a/%C5%BEalias-auto">'))[0] is Verdict.OK
+
+
+def test_a_sold_item_shown_as_a_listing_has_moved() -> None:
+    sold = Page("https://dealer.example/inventory/Used-2025-Toyota-Tacoma-3TMLB5JN3SM118073-2890")
+    listing = page("Inventory", '<link href="/inventory?filters=%7B%22make%22%7D" rel="canonical">')
+    verdict, reason = judge(sold, 200, listing)
+    assert verdict is Verdict.MOVED
+    assert "https://dealer.example/inventory?filters=" in reason
+
+
+def test_missing_text_on_the_page_itself_is_still_the_wrong_page() -> None:
+    wanted = Page("https://shop.example/gifts/blue-mug", "Blue Mug")
+    same_place = page("Gifts", '<meta property="og:url" content="https://shop.example/gifts/blue-mug/">')
+    assert judge(wanted, 200, same_place)[0] is Verdict.WRONG_PAGE
+    assert judge(wanted, 200, page("Gifts"))[0] is Verdict.WRONG_PAGE

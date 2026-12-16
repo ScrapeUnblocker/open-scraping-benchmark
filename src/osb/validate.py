@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 from enum import StrEnum
-from urllib.parse import quote
+from html import unescape
+from urllib.parse import quote, urljoin, urlsplit
 
 from osb.targets import Page, url_marker
 
@@ -48,6 +49,9 @@ class Verdict(StrEnum):
     """A challenge, block or error page, or a body too small to be the page."""
     WRONG_PAGE = "wrong_page"
     """A page, but not the requested one: login wall, redirect, missing item."""
+    MOVED = "moved"
+    """The site answered with another of its pages and names it in its canonical link: the item was sold or
+    taken down, and the site now shows a listing in its place. A fact about the site, not the provider."""
     PROVIDER_ERROR = "provider_error"
     """No usable answer: non-2xx from the provider, timeout, or empty body."""
 
@@ -55,6 +59,32 @@ class Verdict(StrEnum):
 def page_title(html: str) -> str:
     match = re.search(r"<title[^>]*>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
     return re.sub(r"\s+", " ", match.group(1)).strip() if match else ""
+
+
+def canonical_url(html: str, base: str) -> str | None:
+    """The address the page gives itself: its <link rel="canonical">, else its og:url."""
+    for tag in re.findall(r"<link\b[^>]*>", html, re.IGNORECASE):
+        if re.search(r"""\brel\s*=\s*["']?canonical\b""", tag, re.IGNORECASE):
+            href = re.search(r"""\bhref\s*=\s*["']([^"']+)""", tag, re.IGNORECASE)
+            if href:
+                return urljoin(base, unescape(href.group(1).strip()))
+    for tag in re.findall(r"<meta\b[^>]*>", html, re.IGNORECASE):
+        if re.search(r"""\bproperty\s*=\s*["']og:url["']""", tag, re.IGNORECASE):
+            content = re.search(r"""\bcontent\s*=\s*["']([^"']+)""", tag, re.IGNORECASE)
+            if content:
+                return urljoin(base, unescape(content.group(1).strip()))
+    return None
+
+
+def moved_to(url: str, html: str, marker: str) -> str | None:
+    """The other page the site says it is showing instead of `url`, or None. Only for a page without the marker."""
+    canonical = canonical_url(html, url)
+    if not canonical or marker in canonical.lower():
+        return None
+    requested, given = urlsplit(url), urlsplit(canonical)
+    if (given.path.rstrip("/").lower(), given.query) == (requested.path.rstrip("/").lower(), requested.query):
+        return None
+    return canonical
 
 
 def visible_text(html: str) -> str:
@@ -86,4 +116,7 @@ def judge(page: Page, status: int | None, body: bytes) -> tuple[Verdict, str]:
     html_lower = html.lower()
     if marker in html_lower or quote(marker).lower() in html_lower:
         return Verdict.OK, ""
+    moved = moved_to(page.url, html, marker)
+    if moved:
+        return Verdict.MOVED, f"{marker[:30]!r} not in page, the site shows {moved[:80]!r}"
     return Verdict.WRONG_PAGE, f"{marker[:30]!r} not in page, title {title[:40]!r}"

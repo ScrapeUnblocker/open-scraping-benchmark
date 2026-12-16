@@ -38,6 +38,7 @@ def test_a_line_that_is_not_a_url_is_refused() -> None:
         ("https://www.amazon.com/Echo-Dot/dp/B0CX23V2ZK/ref=sr_1_1", "b0cx23v2zk"),
         ("https://suchen.mobile.de/fahrzeuge/details.html?id=412345678", "412345678"),
         ("https://www.otomoto.pl/oferta/honda-hornet-sp-4400km-raty-ID6IdJFe.html", "id6idjfe"),
+        ("https://www.olx.ro/d/oferta/apartament-2-camere-IDkUuIf.html", "idkuuif"),
         ("https://www.shop.example/sell/?utm_campaign=carousel-2026-sep-ab12cd", "sell"),
         ("https://distiller.com/spirits/new-riff-bourbon", "new-riff-bourbon"),
         ("https://www.shop.example/", None),
@@ -74,3 +75,8 @@ def test_sample_is_repeatable_fresh_per_seed_and_extends() -> None:
     assert sample_pages(target, 10, "2026-12-16") != sample_pages(target, 10, "2026-12-17")
     assert sample_pages(target, 25, "s")[:10] == sample_pages(target, 10, "s")
     assert len(sample_pages(target, None, "s")) == 50
+
+
+def test_an_id_prefixed_word_is_not_a_code() -> None:
+    assert item_id("/guides/IDentity-check") is None
+    assert item_id("/guides/IDLEWILD-park") is None

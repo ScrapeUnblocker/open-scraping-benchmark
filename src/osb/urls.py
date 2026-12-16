@@ -14,6 +14,7 @@ import gzip
 import html
 import random
 import re
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -41,7 +42,12 @@ DETAIL = 2
 ITEM_PATH_HINTS = ("/p/", "/dp/", "/ip/", "/pdp/", "/item", "/product", "/listing", "/offer", "/detail")
 LIST_PATH_HINTS = ("search", "categor", "/c/", "/s/", "brand", "filter", "/tag")
 SITEMAP_GOOD = ("product", "listing", "item", "offer", "detail", "advert", "vehicle", "vip", "pdp", "ads", "article")
-SITEMAP_BAD = ("categor", "search", "brand", "srp", "busca", "location", "static", "tag", "liste", "make", "image")
+SITEMAP_BAD = (
+    "categor", "search", "brand", "srp", "serp", "busca", "location", "static", "tag", "liste", "make", "image",
+    "profile", "seller", "dealer", "b2b",
+)  # fmt: skip
+"""Words in a sitemap's name that say it lists searches, places or sellers. Such a sitemap is not read for pages,
+even when its pages carry ids (`/livada_92783/` is a town)."""
 SKIP_PATH_WORDS = (
     "login",
     "signin",
@@ -67,11 +73,16 @@ class Site:
     domain: str
     terms: str = ""
     """Words added to the `site:` web search, e.g. `inurl:details` to reach the site's item pages. Words with their
-    own `site:` (e.g. `site:example.com/lot`) are the whole query. A site with words is searched first."""
+    own `site:` (e.g. `site:example.com/lot`) are the whole query. A site with words is searched first.
+    `-inurl:<word>` also leaves out every page found elsewhere whose URL holds the word (a dealer's own page)."""
 
     @property
     def query(self) -> str:
         return self.terms if "site:" in self.terms else f"site:{self.domain} {self.terms}".strip()
+
+    @property
+    def excluded(self) -> tuple[str, ...]:
+        return tuple(word.lower() for word in re.findall(r"(?:^|\s)-inurl:(\S+)", self.terms))
 
 
 @dataclass(slots=True)
@@ -151,8 +162,8 @@ def locs(xml: str) -> list[str]:
 
 
 def sitemap_score(url: str) -> int:
-    """How likely a child sitemap lists item pages rather than categories or searches."""
-    lowered = url.lower()
+    """How likely a child sitemap lists item pages rather than categories or searches. Below 0 it lists no items."""
+    lowered = url.lower().replace("sitemap", "")  # "sitemap" itself spells "item"
     return sum(word in lowered for word in SITEMAP_GOOD) - 2 * sum(word in lowered for word in SITEMAP_BAD)
 
 
@@ -160,7 +171,7 @@ def detail_score(url: str) -> int:
     """How much a URL looks like one item's page: an id in the path, an item-like path, no search query."""
     parts = urlsplit(url)
     path = parts.path.lower()
-    if item_id(path) or query_id(url):
+    if item_id(parts.path) or query_id(url):
         score = 2 - 2 * any(hint in path for hint in LIST_PATH_HINTS)
     else:
         score = -2 * bool(parts.query) - 2 * any(hint in path for hint in LIST_PATH_HINTS)
@@ -195,6 +206,23 @@ def is_candidate(url: str, domain: str) -> bool:
     return url_marker(url) is not None
 
 
+def shape(url: str) -> tuple[int, str]:
+    """Path depth and page extension. A site's item pages share them; its seller or store pages
+    (`/aanbieder/<dealer>-13267/details.html` next to `/toyota/rav4/<car>-44222551/details.html`) do not."""
+    segments = [segment for segment in urlsplit(url).path.split("/") if segment]
+    last = segments[-1] if segments else ""
+    return len(segments), last.rpartition(".")[2] if "." in last else ""
+
+
+def most_common_shape(urls: list[str], count: int) -> list[str]:
+    """The URLs of the most common shape when that shape alone fills `count`, else all of them, order kept."""
+    shapes = Counter(map(shape, urls))
+    if not shapes:
+        return urls
+    common, found = shapes.most_common(1)[0]
+    return [url for url in urls if shape(url) == common] if found >= count else urls
+
+
 def links(page: str, base: str) -> list[str]:
     hrefs = re.findall(r"""href\s*=\s*["']([^"'#]+)""", page, re.IGNORECASE)
     return [urljoin(base, html.unescape(href.strip())) for href in hrefs]
@@ -207,11 +235,14 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
     candidates: dict[str, int] = {}
     sources: list[str] = []
 
+    def excluded(url: str) -> bool:
+        return any(word in url.lower() for word in site.excluded)
+
     def add(urls: list[str], source: str) -> list[str]:
         """Adds the site's candidate pages; returns all same-site links for a further hop."""
         before = len(candidates)
         for url in map(normalize, urls):
-            if url not in candidates and is_candidate(url, domain):
+            if url not in candidates and is_candidate(url, domain) and not excluded(url):
                 candidates[url] = detail_score(url)
         if len(candidates) > before:
             sources.append(source)
@@ -227,6 +258,8 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
     reads = 0
     while queue and reads < MAX_SITEMAP_READS and items() < (count if site.terms else CANDIDATES_ENOUGH):
         sitemap = queue.pop(0)
+        if sitemap_score(sitemap) < 0:
+            continue
         reads += 1
         xml = await reader.read(sitemap, expect="<loc>")
         if xml is None:
@@ -254,7 +287,7 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
         html_text = await reader.read(url, expect="href")
         if html_text:
             add(links(html_text, url), "category pages")
-    pool = [url for url, score in candidates.items() if score >= DETAIL]
+    pool = most_common_shape([url for url, score in candidates.items() if score >= DETAIL], count)
     rng.shuffle(pool)
     pool.sort(key=lambda url: candidates[url], reverse=True)
     unique = list(dict.fromkeys(sources))

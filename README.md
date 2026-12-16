@@ -36,8 +36,10 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
   be followed by text its real page contains. [`examples/urls.txt`](examples/urls.txt) shows the format.
 - **Fresh pages.** `osb urls` builds a new file for a list of sites: item pages (products, listings, articles; pages that name
   one item by an id) from each site's sitemaps, else from its home page, a web search for the site's pages, and its
-  category pages. List and search pages are never picked. Sitemaps come first because they list what is on sale
-  now; a search engine's index also holds sold and removed items. Rebuilding before a run keeps the pages current.
+  category pages. List, search, place and seller pages are never picked: sitemaps named for categories, searches,
+  locations or sellers are skipped, and of the item pages found only those of the site's most common URL shape are
+  kept. Sitemaps come first because they list what is on sale now; a search engine's index also holds sold and
+  removed items. Rebuilding before a run keeps the pages current.
 - **Same pages for everyone.** Every provider gets the same URLs in the same order, interleaved, so all of them hit
   a page at about the same time. `--per-domain` samples from the file with a seed (today's date by default); the
   pages used are saved in the run's `run.json`.
@@ -47,9 +49,10 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
   3 KB, no known challenge, block or login page, and the page's marker present: the text given in the file, else
   the item id from the URL (`/p/123456`, `B0CX23V2ZK`, `?id=412345678`), else the URL's last path segment. The rules
   are in [`src/osb/validate.py`](src/osb/validate.py), identical for every provider.
-- **Pages gone from their site.** When a provider is told `404` or `410` and no provider got the real page, the
-  page is left out of every provider's totals and the report says how many. A page some provider did fetch counts
-  as a failure for the others.
+- **Pages gone from their site.** When a provider is told `404` or `410`, or is shown another page that the site
+  names in its own canonical link (a sold car answered with the dealer's inventory list), and no provider got the
+  real page, the page is left out of every provider's totals and the report says how many. A page some provider
+  did fetch counts as a failure for the others.
 - **Account problems are not failures.** An answer that means "out of credit" or "plan does not allow it" stops that
   provider for the run; such rows are left out of the results and sent again when the run is continued.
 - **Latency** is the median and p90 of successful calls only.
