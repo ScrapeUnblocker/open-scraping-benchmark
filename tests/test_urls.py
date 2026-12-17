@@ -19,6 +19,7 @@ from osb.urls import (
     parse_sites,
     render_file,
     sitemap_score,
+    tidy_queries,
 )
 
 SITE = "https://shop-example.com"
@@ -258,3 +259,31 @@ def test_a_start_page_without_item_links_is_read_through_the_provider() -> None:
     found = site(routes, via=via, terms="inurl:/detail/", start=start).urls
     assert len(found) == 10
     assert set(found) <= set(homes)
+
+
+def test_a_query_that_only_carries_search_context_is_dropped() -> None:
+    hotels = [f"{SITE}/hotel/fr/{name}.html" for name in ("sully-paris", "au-fleuri", "lou-suites", "duminy")]
+    found = [f"{url}?group_adults=2&srepoch={1734445812 + n}" for n, url in enumerate([*hotels, hotels[0]])]
+    assert tidy_queries(found) == [*hotels, hotels[0]]
+    routes: Routes = {f"{SITE}/": (200, anchors(found))}
+    assert sorted(site(routes, count=5, terms="inurl:/hotel/").urls) == sorted(hotels)
+
+
+def test_a_query_that_names_the_page_keeps_only_its_id() -> None:
+    jobs = [f"{SITE}/viewjob?jk={n:016x}" for n in range(0x88D6993D45B2FF80, 0x88D6993D45B2FF84)]
+    found = [jobs[0] + "&from=vjs&ad=-6NYlbfk", *jobs[1:], f"{SITE}/viewjob?jk={0x88D6993D45B2FF84:016x}&tk=1k9"]
+    assert tidy_queries(found) == [*jobs, f"{SITE}/viewjob?jk={0x88D6993D45B2FF84:016x}"]
+
+
+def test_made_up_example_ids_are_left_out() -> None:
+    real = [f"{SITE}/viewjob?jk=88d6993d45b2ff{n:02x}" for n in range(12)]
+    made_up = [f"{SITE}/viewjob?jk={jk}" for jk in ("abcdef0123456789", "a1b2c3d4e5f67890", "0f1e2d3c4b5a6978")]
+    routes: Routes = {f"{SITE}/": (200, anchors([*made_up, *real]))}
+    assert set(site(routes, terms="inurl:/viewjob").urls) <= set(real)
+    assert not any(is_candidate(url, "shop-example.com") for url in made_up)
+
+
+def test_an_http_link_is_kept_as_https() -> None:
+    assert normalize("http://www.indeed.com/viewjob?jk=6ac9410252900edf") == (
+        "https://www.indeed.com/viewjob?jk=6ac9410252900edf"
+    )

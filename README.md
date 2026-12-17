@@ -92,7 +92,10 @@ key for are skipped.
 `osb urls SITES_FILE --out URL_FILE` takes one site per line and writes up to `--per-domain` (10) pages per site.
 A site given as a URL with a path, such as `https://www.carmax.com/cars`, also takes item links from that listing
 page, for sites whose item pages are in no sitemap and no search index. Tracking parameters (`utm_*`, `aid`, `label`
-and the like) are dropped from every page URL.
+and the like) are dropped from every page URL, and so is the rest of a query that does not name the page: when a
+site's paths tell its pages apart, the query goes entirely (one hotel found from two searches is one page); when its
+pages share a path (`/viewjob?jk=...`), only the parameters most of them carry stay. Links are kept as https, and an
+id that is a typed example (`abcdef0123456789`, which search engines index like any link) is left out.
 Sites that refuse a direct request can be read through a provider with `--via <name>`; which pages are picked
 depends only on the site's own sitemaps and links. With `--search <name>`, sites are also searched through that
 provider's web search API: `site:<domain>` plus any words after the domain on its line, such as

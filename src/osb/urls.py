@@ -64,6 +64,7 @@ SKIP_PATH_WORDS = (
     "checkout",
     "privacy",
 )
+HEX_RUN = re.compile(r"[0-9a-f]{16}", re.IGNORECASE)
 SESSION_QUERY = re.compile(r"(^|&)(sess|session|sid|token|jsessionid)[a-z_]*=", re.IGNORECASE)
 """Pages addressed by a session are one visitor's, not a page anyone can fetch later."""
 SKIP_EXTENSIONS = (
@@ -197,13 +198,38 @@ def detail_score(url: str) -> int:
 
 
 def normalize(url: str) -> str:
-    """A URL without its fragment and tracking parameters; an item URL also without its query, which only carries
-    tracking once the path names the item. A partner tag (`aid`, `label`) would credit someone for our calls."""
+    """An https URL without its fragment and tracking parameters; an item URL also without its query, which only
+    carries tracking once the path names the item. A partner tag (`aid`, `label`) would credit someone for our calls.
+    """
     parts = urlsplit(url)._replace(fragment="")
+    if parts.scheme == "http":
+        parts = parts._replace(scheme="https")
     if item_id(parts.path):
         return parts._replace(query="").geturl()
     kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not is_tracking(k)]
     return parts._replace(query=urlencode(kept)).geturl()
+
+
+def tidy_queries(urls: list[str]) -> list[str]:
+    """The same URLs, one for one, with only the query parameters that name the page. When the paths alone tell
+    most pages apart, the query is search context (`?hpos=3&group_adults=2`) and goes, so one hotel found from two
+    searches is one page; when pages share a path (`/viewjob?jk=...`), the parameters most of them carry stay."""
+    parts = [urlsplit(url) for url in urls]
+    if len({part._replace(query="") for part in parts}) * 2 > len(urls):
+        return [part._replace(query="").geturl() for part in parts]
+    queries = [parse_qsl(part.query, keep_blank_values=True) for part in parts]
+    keys = Counter(key for query in queries for key in dict(query))
+    common = {key for key, found in keys.items() if found * 2 >= len(urls)}
+    return [
+        part._replace(query=urlencode([(k, v) for k, v in query if k in common])).geturl()
+        for part, query in zip(parts, queries, strict=True)
+    ]
+
+
+def has_made_up_id(url: str) -> bool:
+    """A 16-character hex id with every hex digit once (abcdef0123456789, a1b2c3d4e5f67890) is an example someone
+    typed, which search engines index like any link; a random id comes out that way about once in a million."""
+    return any(len(set(run.lower())) == 16 for run in HEX_RUN.findall(url))
 
 
 def is_tracking(param: str) -> bool:
@@ -224,7 +250,7 @@ def is_candidate(url: str, domain: str) -> bool:
     path = parts.path.lower()
     if path.endswith(SKIP_EXTENSIONS) or "sitemap" in path or "/." in path or "&" in path or "=" in path:
         return False
-    if any(word in path for word in SKIP_PATH_WORDS) or SESSION_QUERY.search(parts.query):
+    if any(word in path for word in SKIP_PATH_WORDS) or SESSION_QUERY.search(parts.query) or has_made_up_id(url):
         return False
     return url_marker(url) is not None
 
@@ -316,10 +342,15 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
         html_text = await reader.read(url, expect=expect)
         if html_text:
             add(links(html_text, url), "start page" if url == site.start else "category pages")
-    pool = [url for url, score in candidates.items() if score >= DETAIL]
+    found = [url for url, score in candidates.items() if score >= DETAIL]
+    scores: dict[str, int] = {}
+    for url, tidy in zip(found, tidy_queries(found), strict=True):
+        kept = is_candidate(tidy, domain) and site.keeps(tidy)
+        scores.setdefault(tidy if kept else url, candidates[url])
+    pool = list(scores)
     rng.shuffle(pool)
-    pool.sort(key=lambda url: candidates[url], reverse=True)
-    best = [url for url in pool if candidates[url] == candidates[pool[0]]]
+    pool.sort(key=lambda url: scores[url], reverse=True)
+    best = [url for url in pool if scores[url] == scores[pool[0]]]
     if len(best) >= count:
         pool = most_common_shape(best, count)
     unique = list(dict.fromkeys(sources))
