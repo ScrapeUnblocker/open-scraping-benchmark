@@ -234,3 +234,13 @@ def test_a_start_page_gives_item_links_when_no_sitemap_or_search_does() -> None:
 def test_tracking_parameters_are_dropped_from_page_urls() -> None:
     url = "https://www.booking.com/hotel/at/valluga.html?aid=304142&label=mkt123&lang=de&utm_source=x#map"
     assert normalize(url) == "https://www.booking.com/hotel/at/valluga.html?lang=de"
+
+
+def test_item_links_held_only_in_embedded_json_are_found() -> None:
+    paths = [f"/angebote/vw-passat-diesel-{n}" for n in range(44222500, 44222512)]
+    data = ",".join(f'{{"price":1,"url":"{path}"}}' for path in paths[:6])
+    data += "," + ",".join(f'{{"url":"{SITE}{path}"}}'.replace("/", "\\/") for path in paths[6:])
+    page = f'<a href="/lst/vw">VW</a><script id="__NEXT_DATA__">{{"listings":[{data}]}}</script>'
+    found = site({f"{SITE}/lst": (200, page)}, terms="inurl:/angebote/", start=f"{SITE}/lst").urls
+    assert len(found) == 10
+    assert set(found) <= {SITE + path for path in paths}

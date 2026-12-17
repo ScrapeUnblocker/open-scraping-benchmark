@@ -247,7 +247,13 @@ def most_common_shape(urls: list[str], count: int) -> list[str]:
 
 
 def links(page: str, base: str) -> list[str]:
+    """Links in href attributes, and in the page's embedded JSON: some listing pages (Next.js) hold their item
+    links only there, as `"url":"/item/..."`."""
     hrefs = re.findall(r"""href\s*=\s*["']([^"'#]+)""", page, re.IGNORECASE)
+    hrefs += [
+        value.replace("\\/", "/")
+        for value in re.findall(r'"(?:url|href|link)"\s*:\s*"((?:https?:)?(?:\\?/)[^"#\s]+)"', page, re.IGNORECASE)
+    ]
     return [urljoin(base, html.unescape(href.strip())) for href in hrefs]
 
 
