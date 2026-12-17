@@ -45,7 +45,11 @@ def gone_pages(calls: Sequence[Call]) -> set[tuple[str, int]]:
 
 
 def load_calls(run_dir: Path) -> list[Call]:
-    """Every scored call in the run. Account-limit rows are not calls."""
+    """Every scored call in the run. Account-limit rows are not calls.
+
+    A call is judged again from its saved body, so a corrected content check re-scores old runs. A published run has
+    no bodies; its calls keep the verdict recorded when it ran.
+    """
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     expects = {page.url: page.expect for pages in pages_from_meta(meta).values() for page in pages}
     calls = []
@@ -53,8 +57,12 @@ def load_calls(run_dir: Path) -> list[Call]:
         row = json.loads(line)
         if row.get("account_limit"):
             continue
-        body = gzip.decompress((run_dir / row["body"]).read_bytes())
-        verdict, reason = judge(Page(row["url"], expects.get(row["url"])), row["status"], body)
+        body_path = run_dir / row["body"]
+        if body_path.is_file():
+            body = gzip.decompress(body_path.read_bytes())
+            verdict, reason = judge(Page(row["url"], expects.get(row["url"])), row["status"], body)
+        else:
+            verdict, reason = Verdict(row["verdict"]), row["reason"]
         status = row.get("origin_status") or row["status"]
         calls.append(Call(row["provider"], row["domain"], row["idx"], status, row["secs"], verdict, reason))
     return calls

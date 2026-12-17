@@ -3,8 +3,10 @@
 .env.*
 !.env.example
 
-# Benchmark output (published runs will live elsewhere)
-results/
+# Benchmark output: only the three published files of a public run are tracked (README.md "Published results")
+results/*
+!results/public/
+results/public/*/bodies/
 
 # Python and tools
 __pycache__/

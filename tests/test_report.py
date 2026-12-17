@@ -1,6 +1,9 @@
-"""Report totals: pages gone from their site are left out for everyone, other failures count."""
+"""Report totals: gone pages are left out for everyone, other failures count; a run without bodies still scores."""
 
-from osb.report import Call, gone_pages, render
+import json
+from pathlib import Path
+
+from osb.report import Call, gone_pages, load_calls, render
 from osb.validate import Verdict
 
 OK, ERR, MOVED = Verdict.OK, Verdict.PROVIDER_ERROR, Verdict.MOVED
@@ -32,3 +35,13 @@ def test_gone_pages_are_left_out_of_the_totals() -> None:
 def test_a_page_the_site_replaced_with_a_listing_is_gone_unless_someone_got_it() -> None:
     calls = [call("a", 0, 200, MOVED), call("a", 1, 200, MOVED), call("b", 1, 200, OK)]
     assert gone_pages(calls) == {("shop.example", 0)}
+
+
+def test_a_published_run_without_bodies_keeps_its_recorded_verdicts(tmp_path: Path) -> None:
+    url = "https://shop.example/p/123456"
+    meta = {"seed": "s", "started": "now", "providers": {"a": "fake"}, "pages": {"shop.example": [{"url": url}]}}
+    (tmp_path / "run.json").write_text(json.dumps(meta), encoding="utf-8")
+    row = {"provider": "a", "domain": "shop.example", "idx": 0, "url": url, "secs": 3.0, "status": 200}
+    row |= {"verdict": "blocked", "reason": "block page", "body": "bodies/a/shop.example/000.html.gz"}
+    (tmp_path / "calls.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert load_calls(tmp_path) == [Call("a", "shop.example", 0, 200, 3.0, Verdict.BLOCKED, "block page")]

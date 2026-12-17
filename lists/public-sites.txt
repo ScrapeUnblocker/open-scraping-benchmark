@@ -1,0 +1,82 @@
+# Public sites list for `osb urls`: the sites published runs are measured on.
+#
+# How the list was chosen, before any provider was run on it:
+# - Large, well-known sites in the categories people scrape most: retail, marketplaces, cars, real estate, travel,
+#   jobs, classifieds and reviews, spread over the US, Europe, Latin America and Asia.
+# - Item pages anyone can open without signing in: a product, a car, a home, a hotel, a job, an ad, a business.
+# - No social networks and no sites whose pages are mostly about private people.
+# - Not picked by how any provider does on it. A site leaves the list only when it no longer has public item pages,
+#   or under the rotation rule once README.md has one; the commit that makes a change says why.
+#
+# A run sends each provider 10 pages per site, so a site gets a few dozen requests in total.
+# One site per line; words after the domain are used only by `osb urls --search` (see README.md).
+
+# Retail, US
+www.amazon.com
+www.walmart.com
+www.target.com
+www.bestbuy.com
+www.homedepot.com
+www.lowes.com
+www.costco.com
+www.wayfair.com
+www.newegg.com
+
+# Retail, Europe
+www.zalando.de
+www.otto.de
+allegro.pl
+www.argos.co.uk
+www.currys.co.uk
+www.mediamarkt.de
+www.bol.com
+www.cdiscount.com
+www.idealo.de
+
+# Retail, Latin America and Asia
+www.mercadolibre.com.mx
+www.magazineluiza.com.br
+www.flipkart.com
+www.rakuten.co.jp
+www.aliexpress.com
+
+# Marketplaces and brands
+www.ebay.com
+www.etsy.com
+www.nike.com
+www.sephora.com
+
+# Cars
+www.autoscout24.de
+suchen.mobile.de
+www.cars.com
+www.autotrader.co.uk
+www.otomoto.pl
+www.carmax.com
+
+# Real estate
+www.zillow.com
+www.realtor.com
+www.redfin.com
+www.rightmove.co.uk
+www.idealista.com
+www.immobilienscout24.de
+www.funda.nl
+
+# Travel
+www.booking.com
+www.tripadvisor.com
+www.airbnb.com
+
+# Jobs
+www.indeed.com
+www.stepstone.de
+
+# Classifieds
+www.kleinanzeigen.de
+www.leboncoin.fr
+www.marktplaats.nl
+
+# Reviews
+www.trustpilot.com
+www.yelp.com

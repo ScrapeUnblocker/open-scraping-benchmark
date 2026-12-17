@@ -36,3 +36,9 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+      - id: published-results-only
+        name: only published run files under results/
+        entry: 'results/ takes only results/public/<run>/run.json, calls.jsonl and report.md (README.md "Published results")'
+        language: fail
+        files: ^results/
+        exclude: ^results/public/[^/]+/(run\.json|calls\.jsonl|report\.md)$
