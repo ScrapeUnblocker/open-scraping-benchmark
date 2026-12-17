@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import gzip
 import html
+import logging
 import random
 import re
 from collections import Counter
@@ -24,6 +25,8 @@ import httpx
 
 from osb.providers import Provider
 from osb.targets import item_id, query_id, registrable, url_marker
+
+logger = logging.getLogger(__name__)
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
@@ -311,7 +314,9 @@ async def build(
 
         async def one(site: Site) -> SiteUrls:
             async with limit:
-                return await collect(reader, site, count, random.Random(f"{seed}/{site.domain}"))
+                found = await collect(reader, site, count, random.Random(f"{seed}/{site.domain}"))
+            logger.info("%s: %d pages from %s", found.domain, len(found.urls), found.source)
+            return found
 
         return list(await asyncio.gather(*(one(site) for site in sites)))
 

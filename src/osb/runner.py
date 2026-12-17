@@ -13,9 +13,10 @@ from __future__ import annotations
 import asyncio
 import gzip
 import json
+import logging
 import random
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -27,6 +28,8 @@ import httpx
 from osb.providers import Fetched, Provider
 from osb.targets import Page, Target, sample_pages
 from osb.validate import judge
+
+logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 180.0
 MAX_429_RETRIES = 4
@@ -155,13 +158,11 @@ class Run:
         concurrency: int,
         *,
         backoff_start: float = BACKOFF_START_SECONDS,
-        log: Callable[[str], None] = print,
     ) -> None:
         self.run_dir = run_dir
         self.env = env
         self.concurrency = concurrency
         self.backoff_start = backoff_start
-        self.log = log
         self.stopped: set[str] = set()
         self.limits: dict[str, asyncio.Semaphore] = {}
 
@@ -241,10 +242,17 @@ class Run:
             row["error_body"] = body[:ERROR_BODY_CHARS].decode("utf-8", "replace")
         with (self.run_dir / "calls.jsonl").open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
-        line = f"{job.provider.name:16} {job.domain[:28]:28} #{job.idx:<3} {status!s:>4} {len(body):>8}B {secs:6.1f}s"
-        line += f"  {verdict.value}" + (f" ({reason})" if reason else "")
-        if error:
-            line += f"  {error}"
+        logger.info(
+            "%-16s %-28s #%-3d %4s %8dB %6.1fs  %s%s%s",
+            job.provider.name,
+            job.domain[:28],
+            job.idx,
+            status,
+            len(body),
+            secs,
+            verdict.value,
+            f" ({reason})" if reason else "",
+            f"  {error}" if error else "",
+        )
         if row.get("account_limit"):
-            line += f"  ACCOUNT LIMIT: {job.provider.name} stopped for this run"
-        self.log(line)
+            logger.warning("%s hit its account limit and is stopped for this run", job.provider.name)

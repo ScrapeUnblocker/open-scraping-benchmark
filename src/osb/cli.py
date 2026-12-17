@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import logging
 import os
 import sys
 from collections.abc import Sequence
@@ -14,10 +15,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from osb.providers import PROVIDERS, Provider, get_provider, missing_keys, readiness
-from osb.report import load_calls, render
+from osb.report import load_calls, render, seconds, summarize_run
 from osb.runner import Run, build_jobs, open_run, recorded_keys
 from osb.targets import Target, load_url_file
 from osb.urls import build, parse_sites, render_file
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_CONCURRENCY = 2
 DEFAULT_PER_DOMAIN = 10
@@ -29,6 +32,12 @@ def today() -> str:
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="osb", description="Content-checked benchmark of web scraping APIs.")
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=["INFO", "WARNING", "ERROR"],
+        help="how much to log (default: %(default)s)",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("providers", help="show which providers have their keys set")
@@ -97,17 +106,24 @@ def urls_command(args: argparse.Namespace) -> int:
         with_search = ", ".join(p.name for p in PROVIDERS if p.search is not None) or "none"
         raise SystemExit(f"{searcher.name} has no web search; providers with one: {with_search}")
     wanted = parse_sites(args.sites.read_text(encoding="utf-8"))
-    print(
-        f"Reading {len(wanted)} sites"
-        + (f", via {via.name} where refused" if via else "")
-        + (f", searching through {searcher.name} where short" if searcher else "")
+    logger.info(
+        "Reading %d sites%s%s",
+        len(wanted),
+        f", via {via.name} where refused" if via else "",
+        f", searching through {searcher.name} where short" if searcher else "",
     )
     sites = asyncio.run(build(wanted, args.per_domain, args.seed, via, os.environ, searcher))
     args.out.write_text(render_file(sites, args.per_domain), encoding="utf-8")
     short = [site for site in sites if len(site.urls) < args.per_domain]
     for site in short:
-        print(f"  {site.domain}: {len(site.urls)} pages ({site.source})")
-    print(f"Wrote {sum(len(s.urls) for s in sites)} URLs to {args.out}; {len(short)} sites short of {args.per_domain}")
+        logger.warning("%s: only %d of %d pages (%s)", site.domain, len(site.urls), args.per_domain, site.source)
+    logger.info(
+        "Wrote %d URLs to %s; %d sites short of %d",
+        sum(len(s.urls) for s in sites),
+        args.out,
+        len(short),
+        args.per_domain,
+    )
     return 0
 
 
@@ -116,32 +132,48 @@ def run_command(args: argparse.Namespace) -> int:
     targets = choose_targets(args.url_file, args.only)
     run_dir: Path = args.out or Path("results") / args.seed
     pages = sum(len(t.pages) if args.per_domain is None else min(len(t.pages), args.per_domain) for t in targets)
-    print(f"Run {run_dir}: seed {args.seed}, {len(targets)} sites, {pages} pages per provider")
-    print("Providers: " + ", ".join(p.name for p in providers))
+    logger.info("Run %s: seed %s, %d sites, %d pages per provider", run_dir, args.seed, len(targets), pages)
+    logger.info("Providers: %s", ", ".join(p.name for p in providers))
     if args.dry_run:
         return 0
     plan = open_run(run_dir, args.seed, args.per_domain, providers, targets)
     jobs = build_jobs(providers, plan, recorded_keys(run_dir / "calls.jsonl"))
-    print(f"{len(jobs)} calls to send")
+    logger.info("%d calls to send", len(jobs))
     asyncio.run(Run(run_dir, os.environ, args.concurrency).execute(jobs))
-    print(f"Done. Score it with: osb report {run_dir}")
+    logger.info("Done. Score it with: osb report %s", run_dir)
     return 0
 
 
 def report_command(args: argparse.Namespace) -> int:
     run_dir: Path = args.run_dir
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    text = render(meta, load_calls(run_dir))
-    (run_dir / "report.md").write_text(text, encoding="utf-8")
-    print(text, end="")
+    calls = load_calls(run_dir)
+    report = run_dir / "report.md"
+    report.write_text(render(meta, calls), encoding="utf-8")
+    for s in summarize_run(calls):
+        logger.info(
+            "%s: %d of %d OK (%.1f%%), median %s, p90 %s",
+            s.provider,
+            s.ok,
+            s.calls,
+            100 * s.success,
+            seconds(s.median_ok_secs),
+            seconds(s.p90_ok_secs),
+        )
+    logger.info("Wrote %s", report)
     return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     load_dotenv()
     args = parse_args(argv)
+    logging.basicConfig(level=args.log_level, format="%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S")
+    # httpx logs every request URL at INFO: one more line per call, and a key sent in a query string would land in it.
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     if args.command == "providers":
-        print(readiness(PROVIDERS, os.environ))
+        for line in readiness(PROVIDERS, os.environ).splitlines():
+            logger.info("%s", line)
         return 0
     if args.command == "urls":
         return urls_command(args)

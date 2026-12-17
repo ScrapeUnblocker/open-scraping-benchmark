@@ -41,7 +41,7 @@ def test_readme_lists_every_provider() -> None:
         assert f"src/osb/providers/{provider.name}.py" in readme, f"add {provider.name} to the README table"
 
 
-def test_unfilled_placeholders_count_as_missing_and_values_are_never_printed() -> None:
+def test_unfilled_placeholders_count_as_missing_and_values_are_never_shown() -> None:
     provider = get_provider("brightdata")
     env = {"BRIGHT_DATA_API_KEY": "real-secret", "BRIGHT_DATA_ZONE": ENV_EXAMPLE["BRIGHT_DATA_ZONE"]}
     assert missing_keys(provider, env) == ["BRIGHT_DATA_ZONE"]

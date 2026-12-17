@@ -73,7 +73,8 @@ uv run osb run urls.txt                                 # writes results/<today>
 uv run osb report results/<today>
 ```
 
-Run it from any branch with your own keys. `.env` stays on your machine and is ignored by git; providers you have no
+Progress and totals are logged to stderr; `osb --log-level WARNING ...` logs only problems. Run it from any branch
+with your own keys. `.env` stays on your machine and is ignored by git; providers you have no
 key for are skipped.
 
 `osb run URL_FILE` options:
@@ -86,7 +87,7 @@ key for are skipped.
 | `--seed S`         | today's date (UTC)       | sample seed                             |
 | `--concurrency N`  | 2                        | calls in flight per provider            |
 | `--out DIR`        | `results/<seed>`         | run directory                           |
-| `--dry-run`        |                          | print the plan and stop                 |
+| `--dry-run`        |                          | log the plan and stop                   |
 
 `osb urls SITES_FILE --out URL_FILE` takes one site per line and writes up to `--per-domain` (10) pages per site.
 Sites that refuse a direct request can be read through a provider with `--via <name>`; which pages are picked

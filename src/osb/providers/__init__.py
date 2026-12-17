@@ -39,7 +39,7 @@ def missing_keys(provider: Provider, env: Mapping[str, str]) -> list[str]:
 
 
 def readiness(providers: Iterable[Provider], env: Mapping[str, str]) -> str:
-    """One line per provider: whether it would run, and which variables it still needs. Never prints values."""
+    """One line per provider: whether it would run, and which variables it still needs. Never holds their values."""
     providers = list(providers)
     width = max((len(p.name) for p in providers), default=0)
     lines = []

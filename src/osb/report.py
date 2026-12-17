@@ -110,6 +110,12 @@ def table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     return "\n".join(lines)
 
 
+def summarize_run(all_calls: Sequence[Call]) -> list[Summary]:
+    """The report's totals: every provider's summary with the pages gone from their site left out."""
+    gone = gone_pages(all_calls)
+    return summarize([call for call in all_calls if call.page not in gone])
+
+
 def seconds(value: float | None) -> str:
     return "-" if value is None else f"{value:.1f} s"
 

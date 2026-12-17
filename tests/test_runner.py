@@ -36,7 +36,7 @@ def provider(name: str, answers: list[Fetched] | None = None) -> tuple[Provider,
 def run(run_dir: Path, providers: list[Provider], per_target: int = 3) -> None:
     plan = open_run(run_dir, "seed", per_target, providers, [SHOP])
     jobs = build_jobs(providers, plan, recorded_keys(run_dir / "calls.jsonl"))
-    asyncio.run(Run(run_dir, {}, concurrency=2, backoff_start=0, log=lambda _: None).execute(jobs))
+    asyncio.run(Run(run_dir, {}, concurrency=2, backoff_start=0).execute(jobs))
 
 
 def rows(run_dir: Path) -> list[dict[str, object]]:
