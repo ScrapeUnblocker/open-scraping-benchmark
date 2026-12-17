@@ -264,15 +264,20 @@ def test_a_start_page_without_item_links_is_read_through_the_provider() -> None:
 def test_a_query_that_only_carries_search_context_is_dropped() -> None:
     hotels = [f"{SITE}/hotel/fr/{name}.html" for name in ("sully-paris", "au-fleuri", "lou-suites", "duminy")]
     found = [f"{url}?group_adults=2&srepoch={1734445812 + n}" for n, url in enumerate([*hotels, hotels[0]])]
-    assert tidy_queries(found) == [*hotels, hotels[0]]
+    assert tidy_queries(found, 10) == [*hotels, hotels[0]]
+    linked_thrice = [f"{url}?hpos={n}&srepoch={1734445812 + n}" for n, url in enumerate(hotels * 3)]
+    assert tidy_queries(linked_thrice, 4) == hotels * 3
     routes: Routes = {f"{SITE}/": (200, anchors(found))}
     assert sorted(site(routes, count=5, terms="inurl:/hotel/").urls) == sorted(hotels)
 
 
 def test_a_query_that_names_the_page_keeps_only_its_id() -> None:
-    jobs = [f"{SITE}/viewjob?jk={n:016x}" for n in range(0x88D6993D45B2FF80, 0x88D6993D45B2FF84)]
-    found = [jobs[0] + "&from=vjs&ad=-6NYlbfk", *jobs[1:], f"{SITE}/viewjob?jk={0x88D6993D45B2FF84:016x}&tk=1k9"]
-    assert tidy_queries(found) == [*jobs, f"{SITE}/viewjob?jk={0x88D6993D45B2FF84:016x}"]
+    ids = [f"{n:016x}" for n in range(0x88D6993D45B2FF80, 0x88D6993D45B2FF85)]
+    found = [f"{SITE}/viewjob?jk={jk}&from=vjs&lang=en" for jk in ids]
+    found[0] += "&ad=-6NYlbfk&tk=1k9"
+    assert tidy_queries(found, 10) == [f"{SITE}/viewjob?jk={jk}" for jk in ids]
+    cars = [f"{SITE}/fahrzeuge/details.html?lang=en&id={n}&searchId=41c1cb68" for n in range(437487190, 437487193)]
+    assert tidy_queries(cars, 10) == [f"{SITE}/fahrzeuge/details.html?id={n}" for n in range(437487190, 437487193)]
 
 
 def test_made_up_example_ids_are_left_out() -> None:
@@ -287,3 +292,11 @@ def test_an_http_link_is_kept_as_https() -> None:
     assert normalize("http://www.indeed.com/viewjob?jk=6ac9410252900edf") == (
         "https://www.indeed.com/viewjob?jk=6ac9410252900edf"
     )
+
+
+def test_a_start_page_is_used_when_its_links_spell_the_inurl_word_in_another_case() -> None:
+    hotels = [f"{SITE}/Hotel_Review-g60763-d{n}-Reviews-Hotel.html" for n in range(10679070, 10679082)]
+    start = f"{SITE}/Hotels-g60763-New_York_City.html"
+    found = site({start: (200, anchors(hotels))}, terms="inurl:Hotel_Review", start=start).urls
+    assert len(found) == 10
+    assert set(found) <= set(hotels)

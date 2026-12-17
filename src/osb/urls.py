@@ -136,9 +136,10 @@ class Reader:
             return []
 
     async def read(self, url: str, *, expect: str | None = None) -> str | None:
-        """The text at `url`, or None. `expect` is a substring a usable answer contains (e.g. `<loc>`)."""
+        """The text at `url`, or None. `expect` is a substring a usable answer contains (e.g. `<loc>`), in any case:
+        the sites file's `inurl:` words are lower-cased, the page may hold `Hotel_Review`."""
         text = await self.direct(url)
-        if text is not None and (expect is None or expect in text):
+        if text is not None and holds(text, expect):
             return text
         return await self.through_provider(url, expect=expect)
 
@@ -152,7 +153,7 @@ class Reader:
         if not fetched.status or not 200 <= fetched.status < 300:
             return None
         text = decode(fetched.body)
-        return text if expect is None or expect in text else None
+        return text if holds(text, expect) else None
 
     async def direct(self, url: str) -> str | None:
         try:
@@ -160,6 +161,10 @@ class Reader:
         except httpx.HTTPError:
             return None
         return decode(response.content) if response.is_success else None
+
+
+def holds(text: str, expect: str | None) -> bool:
+    return expect is None or expect.lower() in text.lower()
 
 
 def decode(body: bytes) -> str:
@@ -210,18 +215,24 @@ def normalize(url: str) -> str:
     return parts._replace(query=urlencode(kept)).geturl()
 
 
-def tidy_queries(urls: list[str]) -> list[str]:
-    """The same URLs, one for one, with only the query parameters that name the page. When the paths alone tell
-    most pages apart, the query is search context (`?hpos=3&group_adults=2`) and goes, so one hotel found from two
-    searches is one page; when pages share a path (`/viewjob?jk=...`), the parameters most of them carry stay."""
+def tidy_queries(urls: list[str], count: int) -> list[str]:
+    """The same URLs, one for one, with only the query parameters that name the page. When the paths alone name
+    most of the pages, or `count` of them, the query is search context (`?hpos=3&srepoch=...`) and goes, so one
+    hotel found from two searches is one page; when pages share a path (`/viewjob?jk=...`), only the parameter whose
+    value differs most between them stays (`jk`, not `from` or `lang`)."""
     parts = [urlsplit(url) for url in urls]
-    if len({part._replace(query="") for part in parts}) * 2 > len(urls):
+    paths = len({part._replace(query="") for part in parts})
+    if paths * 2 > len(urls) or paths >= count:
         return [part._replace(query="").geturl() for part in parts]
     queries = [parse_qsl(part.query, keep_blank_values=True) for part in parts]
-    keys = Counter(key for query in queries for key in dict(query))
-    common = {key for key, found in keys.items() if found * 2 >= len(urls)}
+    values: dict[str, set[str]] = {}
+    for query in queries:
+        for key, value in query:
+            values.setdefault(key, set()).add(value)
+    most = max(map(len, values.values()), default=0)
+    names = {key for key, seen in values.items() if len(seen) == most > 1}
     return [
-        part._replace(query=urlencode([(k, v) for k, v in query if k in common])).geturl()
+        part._replace(query=urlencode([(k, v) for k, v in query if k in names])).geturl()
         for part, query in zip(parts, queries, strict=True)
     ]
 
@@ -344,7 +355,7 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
             add(links(html_text, url), "start page" if url == site.start else "category pages")
     found = [url for url, score in candidates.items() if score >= DETAIL]
     scores: dict[str, int] = {}
-    for url, tidy in zip(found, tidy_queries(found), strict=True):
+    for url, tidy in zip(found, tidy_queries(found, count), strict=True):
         kept = is_candidate(tidy, domain) and site.keeps(tidy)
         scores.setdefault(tidy if kept else url, candidates[url])
     pool = list(scores)
