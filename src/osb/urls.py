@@ -311,7 +311,9 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
     for url in [*starts, *lists][:MAX_LIST_PAGES]:
         if items() >= count:
             break
-        html_text = await reader.read(url, expect="href")
+        # A start page exists to hold item links: a direct answer without them (a bot check) goes to the provider.
+        expect = site.required[0] if url == site.start and site.required else "href"
+        html_text = await reader.read(url, expect=expect)
         if html_text:
             add(links(html_text, url), "start page" if url == site.start else "category pages")
     pool = [url for url, score in candidates.items() if score >= DETAIL]

@@ -244,3 +244,17 @@ def test_item_links_held_only_in_embedded_json_are_found() -> None:
     found = site({f"{SITE}/lst": (200, page)}, terms="inurl:/angebote/", start=f"{SITE}/lst").urls
     assert len(found) == 10
     assert set(found) <= {SITE + path for path in paths}
+
+
+def test_a_start_page_without_item_links_is_read_through_the_provider() -> None:
+    homes = [f"{SITE}/detail/koop/amsterdam/huis-{n}/" for n in range(44617100, 44617112)]
+    start = f"{SITE}/zoeken/koop?area=amsterdam"
+    routes: Routes = {start: (200, '<a href="/login">Log in</a> Je bent bijna op de pagina die je zoekt')}
+
+    async def through(_client: httpx.AsyncClient, url: str, _env: Mapping[str, str]) -> Fetched:
+        return Fetched(200, anchors(homes).encode()) if url == start else Fetched(404, b"not found")
+
+    via = Provider("via", "Via", (), "fake", "https://example.com", through)
+    found = site(routes, via=via, terms="inurl:/detail/", start=start).urls
+    assert len(found) == 10
+    assert set(found) <= set(homes)
