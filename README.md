@@ -113,14 +113,16 @@ run from the saved bodies, so a corrected content check re-scores old runs, and 
 ## Published results
 
 Published runs are measured on the sites in [`lists/public-sites.txt`](lists/public-sites.txt), chosen by the rules
-at the top of that file before any provider was run on them. Each run is kept in `results/public/<date>/` with its
+at the top of that file before any provider was run on them. Their pages are fixed in
+[`lists/public-urls.txt`](lists/public-urls.txt), so runs on different days measure the same pages; the file is
+rebuilt only when pages are gone. Each run is kept in `results/public/<date>/` with its
 `run.json`, `calls.jsonl` and `report.md`, so every number in a report can be traced to the call behind it.
 
 Response bodies are not published: they are tens of megabytes per run and they are other sites' pages. Without them,
 `osb report` scores a published run from the verdicts recorded when it ran.
 
 ```bash
-uv run osb urls lists/public-sites.txt --out lists/public-urls.txt --search scrapeunblocker
+uv run osb urls lists/public-sites.txt --out lists/public-urls.txt --search scrapeunblocker --via scrapeunblocker
 uv run osb run lists/public-urls.txt --out results/public/<today>
 uv run osb report results/public/<today>
 ```

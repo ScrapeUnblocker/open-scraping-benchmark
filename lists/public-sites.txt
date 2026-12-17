@@ -12,71 +12,71 @@
 # One site per line; words after the domain are used only by `osb urls --search` (see README.md).
 
 # Retail, US
-www.amazon.com
+www.amazon.com inurl:/dp/
 www.walmart.com
 www.target.com
-www.bestbuy.com
+https://www.bestbuy.com/site/searchpage.jsp?st=laptop inurl:/site/ inurl:.p
 www.homedepot.com
-www.lowes.com
-www.costco.com
+www.lowes.com inurl:/pd/
+www.costco.com inurl:/p/
 www.wayfair.com
-www.newegg.com
+www.newegg.com inurl:/p/ -inurl:/p/pl
 
 # Retail, Europe
-www.zalando.de
+https://en.zalando.de/mens/ inurl:.html -inurl:/faq/
 www.otto.de
-allegro.pl
+allegro.pl inurl:/oferta/
 www.argos.co.uk
-www.currys.co.uk
-www.mediamarkt.de
+www.currys.co.uk inurl:/products/
+www.mediamarkt.de inurl:/product/
 www.bol.com
-www.cdiscount.com
-www.idealo.de
+www.cdiscount.com inurl:/f-
+www.idealo.de inurl:OffersOfProduct
 
 # Retail, Latin America and Asia
-www.mercadolibre.com.mx
-www.magazineluiza.com.br
+articulo.mercadolibre.com.mx inurl:MLM-
+www.magazineluiza.com.br inurl:/p/
 www.flipkart.com
-www.rakuten.co.jp
+item.rakuten.co.jp
 www.aliexpress.com
 
 # Marketplaces and brands
-www.ebay.com
-www.etsy.com
+www.ebay.com inurl:/itm/
+www.etsy.com inurl:/listing/
 www.nike.com
 www.sephora.com
 
 # Cars
-www.autoscout24.de
-suchen.mobile.de
-www.cars.com
-www.autotrader.co.uk
+https://www.autoscout24.de/lst inurl:/angebote/
+https://suchen.mobile.de/fahrzeuge/search.html?isSearchRequest=true&vc=Car inurl:details
+www.cars.com inurl:/vehicledetail/
+https://www.autotrader.co.uk/car-search?postcode=SW1A1AA inurl:/car-details/
 www.otomoto.pl
-www.carmax.com
+https://www.carmax.com/cars inurl:/car/
 
 # Real estate
-www.zillow.com
-www.realtor.com
-www.redfin.com
-www.rightmove.co.uk
-www.idealista.com
-www.immobilienscout24.de
-www.funda.nl
+www.zillow.com inurl:/homedetails/
+www.realtor.com inurl:/realestateandhomes-detail/
+www.redfin.com inurl:/home/
+https://www.rightmove.co.uk/property-for-sale/London.html inurl:/properties/
+www.idealista.com inurl:/inmueble/
+www.immobilienscout24.de inurl:/expose/
+https://www.funda.nl/zoeken/koop?selected_area=%5B%22amsterdam%22%5D inurl:/detail/ -inurl:verkocht -inurl:verhuurd
 
 # Travel
-www.booking.com
-www.tripadvisor.com
-www.airbnb.com
+https://www.booking.com/searchresults.html?ss=Paris inurl:/hotel/
+https://www.tripadvisor.com/Hotels-g60763-New_York_City_New_York-Hotels.html inurl:Hotel_Review
+www.airbnb.com inurl:/rooms/
 
 # Jobs
-www.indeed.com
-www.stepstone.de
+www.indeed.com inurl:/viewjob
+www.stepstone.de inurl:/stellenangebote--
 
 # Classifieds
 www.kleinanzeigen.de
-www.leboncoin.fr
+www.leboncoin.fr inurl:/ad/
 www.marktplaats.nl
 
 # Reviews
 www.trustpilot.com
-www.yelp.com
+www.yelp.com inurl:/biz/
