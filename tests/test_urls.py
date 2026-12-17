@@ -194,6 +194,14 @@ def test_a_word_excluded_from_the_search_is_left_out_everywhere() -> None:
     assert Site("a.example", "-inurl:Dealer inurl:x -inurl:seller").excluded == ("dealer", "seller")
 
 
+def test_a_word_required_in_the_search_is_required_everywhere() -> None:
+    cars = [f"{SITE}/vehicledetail/{n}/" for n in range(744222500, 744222504)]
+    articles = [f"{SITE}/articles/best-suvs-under-{n}" for n in range(20000, 32000, 1000)]
+    routes: Routes = {f"{SITE}/": (200, anchors([*articles, *cars]))}
+    assert sorted(site(routes, terms="inurl:vehicledetail").urls) == sorted(cars)
+    assert Site("a.example", 'inurl:"/dp/" -inurl:clp inurl:X').required == ("/dp/", "x")
+
+
 def test_robots_sitemaps_are_read_best_first() -> None:
     lists = [f"{SITE}/iad/marktplatz/google/pixel-{n}" for n in range(5014400, 5014700)]
     routes: Routes = {

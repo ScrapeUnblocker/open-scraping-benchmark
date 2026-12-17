@@ -95,8 +95,10 @@ depends only on the site's own sitemaps and links. With `--search <name>`, sites
 provider's web search API: `site:<domain>` plus any words after the domain on its line, such as
 `suchen.mobile.de inurl:details`, or only those words when they hold their own `site:` (`copart.com
 site:copart.com/lot`). A site with search words is searched first; any other site only when its own pages give too
-few item pages. The query and the source of each site's pages are written into the URL file. Only providers with a
-search API can be named (`scrapeunblocker` today).
+few item pages. `inurl:<word>` also keeps only pages whose URL holds the word, wherever they were found, so a site
+gets fewer pages rather than articles or category pages in their place; `-inurl:<word>` leaves such pages out. The
+query and the source of each site's pages are written into the URL file. Only providers with a search API can be
+named (`scrapeunblocker` today).
 
 A stopped run continues where it left off: run the same command again. A run directory holds `run.json` (seed,
 settings, pages), `calls.jsonl` (one line per call) and `bodies/` (every response, gzipped). `osb report` scores the

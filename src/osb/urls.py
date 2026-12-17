@@ -77,7 +77,9 @@ class Site:
     terms: str = ""
     """Words added to the `site:` web search, e.g. `inurl:details` to reach the site's item pages. Words with their
     own `site:` (e.g. `site:example.com/lot`) are the whole query. A site with words is searched first.
-    `-inurl:<word>` also leaves out every page found elsewhere whose URL holds the word (a dealer's own page)."""
+    The words also filter pages found anywhere, search or not: with `inurl:<word>` a page is kept only if its URL
+    holds every such word (better fewer pages than articles in their place), and `-inurl:<word>` leaves out a page
+    whose URL holds the word (a dealer's own page)."""
 
     @property
     def query(self) -> str:
@@ -85,7 +87,15 @@ class Site:
 
     @property
     def excluded(self) -> tuple[str, ...]:
-        return tuple(word.lower() for word in re.findall(r"(?:^|\s)-inurl:(\S+)", self.terms))
+        return tuple(word.strip('"').lower() for word in re.findall(r"(?:^|\s)-inurl:(\S+)", self.terms))
+
+    @property
+    def required(self) -> tuple[str, ...]:
+        return tuple(word.strip('"').lower() for word in re.findall(r"(?:^|\s)inurl:(\S+)", self.terms))
+
+    def keeps(self, url: str) -> bool:
+        lowered = url.lower()
+        return all(word in lowered for word in self.required) and not any(word in lowered for word in self.excluded)
 
 
 @dataclass(slots=True)
@@ -238,14 +248,11 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
     candidates: dict[str, int] = {}
     sources: list[str] = []
 
-    def excluded(url: str) -> bool:
-        return any(word in url.lower() for word in site.excluded)
-
     def add(urls: list[str], source: str) -> list[str]:
         """Adds the site's candidate pages; returns all same-site links for a further hop."""
         before = len(candidates)
         for url in map(normalize, urls):
-            if url not in candidates and is_candidate(url, domain) and not excluded(url):
+            if url not in candidates and is_candidate(url, domain) and site.keeps(url):
                 candidates[url] = detail_score(url)
         if len(candidates) > before:
             sources.append(source)
