@@ -1,5 +1,5 @@
 """Build a fresh URL file for a list of sites: item pages from each site's sitemaps, its home page links,
-else a web search.
+a listing page named in the sites file, else a web search.
 
 Robots.txt, sitemaps and home pages are read directly first. A site that refuses that can be read through
 one of the providers (`--via`); which pages end up in the file does not depend on that provider, only on the
@@ -19,7 +19,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 import httpx
 
@@ -40,6 +40,7 @@ SEARCH_PAGES = 3
 """Result pages read per web search."""
 CANDIDATES_ENOUGH = 200
 SITE_CONCURRENCY = 6
+TRACKING_PARAMS = frozenset({"aid", "label", "srsltid", "gclid", "fbclid", "msclkid", "ref", "affiliate"})
 DETAIL = 2
 """detail_score at or above which a URL looks like one item's page (product, listing, article)."""
 ITEM_PATH_HINTS = ("/p/", "/dp/", "/ip/", "/pdp/", "/item", "/product", "/listing", "/offer", "/detail")
@@ -80,6 +81,9 @@ class Site:
     The words also filter pages found anywhere, search or not: with `inurl:<word>` a page is kept only if its URL
     holds every such word (better fewer pages than articles in their place), and `-inurl:<word>` leaves out a page
     whose URL holds the word (a dealer's own page)."""
+    start: str = ""
+    """A listing page of the site to take item links from, for sites whose item pages are in no sitemap and no
+    search index; given as the site's line in the sites file instead of the bare domain."""
 
     @property
     def query(self) -> str:
@@ -193,11 +197,17 @@ def detail_score(url: str) -> int:
 
 
 def normalize(url: str) -> str:
-    """An item URL without its query and fragment: they only carry tracking once the path names the item."""
-    parts = urlsplit(url)
-    return (
-        parts._replace(query="", fragment="").geturl() if item_id(parts.path) else parts._replace(fragment="").geturl()
-    )
+    """A URL without its fragment and tracking parameters; an item URL also without its query, which only carries
+    tracking once the path names the item. A partner tag (`aid`, `label`) would credit someone for our calls."""
+    parts = urlsplit(url)._replace(fragment="")
+    if item_id(parts.path):
+        return parts._replace(query="").geturl()
+    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not is_tracking(k)]
+    return parts._replace(query=urlencode(kept)).geturl()
+
+
+def is_tracking(param: str) -> bool:
+    return param.lower() in TRACKING_PARAMS or param.lower().startswith("utm_")
 
 
 def same_site(url: str, domain: str) -> bool:
@@ -291,12 +301,13 @@ async def collect(reader: Reader, site: Site, count: int, rng: random.Random) ->
     lists = [url for url in dict.fromkeys(home_links) if detail_score(url) < DETAIL]
     rng.shuffle(lists)
     lists.sort(key=lambda url: any(hint in url.lower() for hint in LIST_PATH_HINTS), reverse=True)
-    for url in lists[:MAX_LIST_PAGES]:
+    starts = [site.start] if site.start else []
+    for url in [*starts, *lists][:MAX_LIST_PAGES]:
         if items() >= count:
             break
         html_text = await reader.read(url, expect="href")
         if html_text:
-            add(links(html_text, url), "category pages")
+            add(links(html_text, url), "start page" if url == site.start else "category pages")
     pool = [url for url, score in candidates.items() if score >= DETAIL]
     rng.shuffle(pool)
     pool.sort(key=lambda url: candidates[url], reverse=True)
@@ -329,13 +340,16 @@ async def build(
 
 
 def parse_sites(text: str) -> list[Site]:
-    """One site per line, as a domain or a URL, optionally followed by search words; `#` starts a comment."""
+    """One site per line, as a domain or a URL, optionally followed by search words; `#` starts a comment.
+    A URL with a path or query is the site's start page (Site.start)."""
     sites: dict[str, Site] = {}
     for raw in text.splitlines():
         first, _, terms = raw.split("#", 1)[0].strip().partition(" ")
-        domain = (urlsplit(first).hostname or "") if "://" in first else first.strip("/").lower()
+        parts = urlsplit(first) if "://" in first else None
+        domain = (parts.hostname or "") if parts else first.strip("/").lower()
+        start = first if parts and (parts.path.strip("/") or parts.query) else ""
         if domain and domain not in sites:
-            sites[domain] = Site(domain, terms.strip())
+            sites[domain] = Site(domain, terms.strip(), start)
     return list(sites.values())
 
 

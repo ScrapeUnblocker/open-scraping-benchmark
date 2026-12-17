@@ -90,6 +90,9 @@ key for are skipped.
 | `--dry-run`        |                          | log the plan and stop                   |
 
 `osb urls SITES_FILE --out URL_FILE` takes one site per line and writes up to `--per-domain` (10) pages per site.
+A site given as a URL with a path, such as `https://www.carmax.com/cars`, also takes item links from that listing
+page, for sites whose item pages are in no sitemap and no search index. Tracking parameters (`utm_*`, `aid`, `label`
+and the like) are dropped from every page URL.
 Sites that refuse a direct request can be read through a provider with `--via <name>`; which pages are picked
 depends only on the site's own sitemaps and links. With `--search <name>`, sites are also searched through that
 provider's web search API: `site:<domain>` plus any words after the domain on its line, such as

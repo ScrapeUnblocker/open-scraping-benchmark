@@ -41,7 +41,12 @@ Routes = dict[str, tuple[int, str]]
 
 
 def site(
-    routes: Routes, via: Provider | None = None, count: int = 10, searcher: Provider | None = None, terms: str = ""
+    routes: Routes,
+    via: Provider | None = None,
+    count: int = 10,
+    searcher: Provider | None = None,
+    terms: str = "",
+    start: str = "",
 ) -> SiteUrls:
     def handler(request: httpx.Request) -> httpx.Response:
         status, body = routes.get(str(request.url), (404, "not found"))
@@ -50,7 +55,7 @@ def site(
     async def go() -> SiteUrls:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             reader = Reader(client, via, {}, searcher)
-            return await collect(reader, Site("shop-example.com", terms), count, random.Random("seed"))
+            return await collect(reader, Site("shop-example.com", terms, start), count, random.Random("seed"))
 
     return asyncio.run(go())
 
@@ -154,7 +159,7 @@ def test_sites_file_and_rendered_url_file() -> None:
     text = "# top sites\nshop-example.com\nhttps://www.other.com/x  # note\nads.example.co.uk  inurl:details  \n"
     assert parse_sites(text + "shop-example.com inurl:p\n") == [
         Site("shop-example.com"),
-        Site("www.other.com"),
+        Site("www.other.com", "", "https://www.other.com/x"),
         Site("ads.example.co.uk", "inurl:details"),
     ]
     assert Site("ads.example.co.uk", "inurl:details").query == "site:ads.example.co.uk inurl:details"
@@ -210,3 +215,22 @@ def test_robots_sitemaps_are_read_best_first() -> None:
         f"{SITE}/sitemap-detail.xml": (200, urlset(ITEMS)),
     }
     assert set(site(routes).urls) <= set(ITEMS)
+
+
+def test_a_start_page_gives_item_links_when_no_sitemap_or_search_does() -> None:
+    cars = [f"{SITE}/car/{n}" for n in range(28117300, 28117312)]
+    routes: Routes = {f"{SITE}/cars?zip=10001": (200, anchors([f"{SITE}/research", *cars]))}
+    assert set(site(routes, terms="inurl:/car/", start=f"{SITE}/cars?zip=10001").urls) <= set(cars)
+    assert len(site(routes, terms="inurl:/car/", start=f"{SITE}/cars?zip=10001").urls) == 10
+    assert site(routes, terms="inurl:/car/").urls == []
+    line = parse_sites("https://www.carmax.com/cars inurl:/car/\nwww.cars.com\nhttps://www.zillow.com/\n")
+    assert [(s.domain, s.start) for s in line] == [
+        ("www.carmax.com", "https://www.carmax.com/cars"),
+        ("www.cars.com", ""),
+        ("www.zillow.com", ""),
+    ]
+
+
+def test_tracking_parameters_are_dropped_from_page_urls() -> None:
+    url = "https://www.booking.com/hotel/at/valluga.html?aid=304142&label=mkt123&lang=de&utm_source=x#map"
+    assert normalize(url) == "https://www.booking.com/hotel/at/valluga.html?lang=de"
