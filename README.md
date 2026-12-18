@@ -47,14 +47,15 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
   pages used are saved in the run's `run.json`.
 - **One request per attempt.** No client-side retries and no site-specific tricks. The only exception is a
   provider's own `429` (its concurrency limit), which is waited out with backoff and not counted. Timeout: 180 s.
-- **Content check.** A call passes only when the provider answered `2xx` and the body is the real page: at least
+- **Content check.** A call passes only when the provider answered `2xx`, the site's own status (when the provider
+  reports it) is `2xx` too, and the body is the real page: at least
   3 KB, no known challenge, block or login page, and the page's marker present: the text given in the file, else
   the item id from the URL (`/p/123456`, `B0CX23V2ZK`, `?id=412345678`), else the URL's last path segment. The rules
   are in [`src/osb/validate.py`](src/osb/validate.py), identical for every provider.
-- **Pages gone from their site.** When a provider is told `404` or `410`, or is shown another page that the site
-  names in its own canonical link (a sold car answered with the dealer's inventory list), and no provider got the
-  real page, the page is left out of every provider's totals and the report says how many. A page some provider
-  did fetch counts as a failure for the others.
+- **Pages gone from their site.** When two providers are told `404` or `410` by the site, or are shown another page
+  that the site names in its own canonical link (a sold car answered with the dealer's inventory list), the page is
+  left out of every provider's totals and the report says how many. One such answer is enough when no provider got
+  the real page. Otherwise a page some provider did fetch counts as a failure for the others.
 - **Account problems are not failures.** An answer that means "out of credit" or "plan does not allow it" stops that
   provider for the run; such rows are left out of the results and sent again when the run is continued.
 - **Latency** is the median and p90 of successful calls only.

@@ -27,7 +27,7 @@ import httpx
 
 from osb.providers import Fetched, Provider
 from osb.targets import Page, Target, sample_pages
-from osb.validate import judge
+from osb.validate import judge, site_status
 
 logger = logging.getLogger(__name__)
 
@@ -227,7 +227,7 @@ class Run:
         body_path = self.run_dir / "bodies" / job.provider.name / job.domain / f"{job.idx:03d}.html.gz"
         body_path.parent.mkdir(parents=True, exist_ok=True)
         body_path.write_bytes(gzip.compress(body))
-        verdict, reason = judge(job.page, status, body)
+        verdict, reason = judge(job.page, site_status(status, fetched.origin_status if fetched else None), body)
         problem = error or (fetched.note if fetched else None)
         if problem:
             problem = hide_keys(problem, job.provider, self.env)

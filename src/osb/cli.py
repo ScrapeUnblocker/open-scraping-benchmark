@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 from osb.providers import PROVIDERS, Provider, get_provider, missing_keys, readiness
 from osb.report import load_calls, render, seconds, summarize_run
@@ -165,7 +165,7 @@ def report_command(args: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    load_dotenv()
+    load_dotenv(find_dotenv(usecwd=True))
     args = parse_args(argv)
     logging.basicConfig(level=args.log_level, format="%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S")
     # httpx logs every request URL at INFO: one more line per call, and a key sent in a query string would land in it.

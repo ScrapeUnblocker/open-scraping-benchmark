@@ -39,6 +39,7 @@ BLOCK_TEXTS = (
     "request unsuccessful. incapsula incident id",
     "press & hold to confirm you are",
     "your request has been blocked",
+    "access blocked your access to",
 )
 TEXT_SCAN_CHARS = 20_000
 LOGIN_TITLES = ("log in", "login", "sign in", "sign-in")
@@ -93,6 +94,16 @@ def visible_text(html: str) -> str:
     text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.IGNORECASE | re.DOTALL)
     text = re.sub(r"<[^>]+>", " ", text)
     return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def site_status(status: int | None, origin_status: int | None) -> int | None:
+    """The status to judge: the site's own answer when the provider reports it, else the provider's.
+
+    Some APIs wrap a 404 or 410 from the site in their own 200; such a page is not a success.
+    """
+    if status is None or not 200 <= status < 300:
+        return status
+    return origin_status or status
 
 
 def judge(page: Page, status: int | None, body: bytes) -> tuple[Verdict, str]:

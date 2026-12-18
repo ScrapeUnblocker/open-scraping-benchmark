@@ -17,8 +17,9 @@ def no_dotenv(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 
 def test_providers_logs_which_keys_are_missing(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("SCRAPEUNBLOCKER_API_KEY", raising=False)
     caplog.set_level(logging.INFO)
     assert main(["providers"]) == 0

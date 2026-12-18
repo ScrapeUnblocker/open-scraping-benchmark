@@ -27,6 +27,11 @@ def test_access_blocked_title_is_blocked() -> None:
     assert judge(LISTING, 200, page("Access blocked | Shop", "123456"))[0] is Verdict.BLOCKED
 
 
+def test_an_access_blocked_heading_under_a_plain_title_is_blocked() -> None:
+    body = "<h1>Access blocked</h1><p>Your access to bol has been blocked. 123456</p>"
+    assert judge(LISTING, 200, page("bol", body))[0] is Verdict.BLOCKED
+
+
 def test_small_body_is_blocked() -> None:
     assert judge(LISTING, 200, b"<title>Mug</title>123456")[0] is Verdict.BLOCKED
 

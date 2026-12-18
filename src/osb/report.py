@@ -14,7 +14,7 @@ from typing import Any
 
 from osb.runner import pages_from_meta
 from osb.targets import Page
-from osb.validate import Verdict, judge
+from osb.validate import Verdict, judge, site_status
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,15 +33,21 @@ class Call:
 
 
 GONE_STATUSES = frozenset({404, 410})
+MIN_GONE_REPORTS = 2
 
 
 def gone_pages(calls: Sequence[Call]) -> set[tuple[str, int]]:
-    """Pages the site no longer has: some provider was told 404 or 410, or was shown another page the site names
-    in its canonical link (Verdict.MOVED), and no provider got the real page. They are left out of every
-    provider's totals, so a stale URL costs nobody anything."""
-    told_gone = {call.page for call in calls if call.status in GONE_STATUSES or call.verdict is Verdict.MOVED}
+    """Pages the site no longer has. They are left out of every provider's totals, so a stale URL costs nobody
+    anything.
+
+    A page is gone when two or more providers were told 404 or 410 by the site, or shown another page the site
+    names in its canonical link (Verdict.MOVED). One such answer is enough when no provider got the real page.
+    Two are enough on their own: a gone page often still carries its own id, so a provider that hides the
+    site's status can pass the content check on it.
+    """
+    told = Counter(call.page for call in calls if call.status in GONE_STATUSES or call.verdict is Verdict.MOVED)
     fetched = {call.page for call in calls if call.verdict is Verdict.OK}
-    return told_gone - fetched
+    return {page for page, count in told.items() if count >= MIN_GONE_REPORTS or page not in fetched}
 
 
 def load_calls(run_dir: Path) -> list[Call]:
@@ -58,12 +64,12 @@ def load_calls(run_dir: Path) -> list[Call]:
         if row.get("account_limit"):
             continue
         body_path = run_dir / row["body"]
+        status = site_status(row["status"], row.get("origin_status"))
         if body_path.is_file():
             body = gzip.decompress(body_path.read_bytes())
-            verdict, reason = judge(Page(row["url"], expects.get(row["url"])), row["status"], body)
+            verdict, reason = judge(Page(row["url"], expects.get(row["url"])), status, body)
         else:
             verdict, reason = Verdict(row["verdict"]), row["reason"]
-        status = row.get("origin_status") or row["status"]
         calls.append(Call(row["provider"], row["domain"], row["idx"], status, row["secs"], verdict, reason))
     return calls
 
@@ -140,8 +146,8 @@ def render(meta: Mapping[str, Any], all_calls: Sequence[Call]) -> str:
         "",
         f"Seed `{meta['seed']}`, {len(domains)} sites, started {meta['started']}.",
         "",
-        "Pages gone from their site (404 or 410, or the site showed another of its pages in their place, and no "
-        f"provider got the real page), left out of every total: {len(gone)}.",
+        "Pages gone from their site (two providers were told 404 or 410 or shown another of the site's pages in "
+        f"their place, or one was and no provider got the real page), left out of every total: {len(gone)}.",
         "",
         "## Totals",
         "",
