@@ -118,3 +118,21 @@ def test_report_rescores_from_saved_bodies(tmp_path: Path) -> None:
 def test_percentile_is_nearest_rank() -> None:
     assert percentile([5.0, 1.0, 3.0, 2.0, 4.0], 0.9) == 5.0
     assert percentile([1.0, 2.0], 0.5) == 1.0
+
+
+def test_a_key_echoed_in_an_error_is_hidden(tmp_path: Path) -> None:
+    key = "k3y-sent-as-a-url-parameter"
+    answers = [Fetched(401, f"bad key {key}".encode())]
+
+    async def fetch(_client: httpx.AsyncClient, _url: str, _env: Mapping[str, str]) -> Fetched:
+        if not answers:
+            raise httpx.ConnectError(f"failed https://api.example/scrape?api_key={key}")
+        return answers.pop(0)
+
+    leaky = Provider("leaky", "Leaky", ("LEAKY_KEY",), "fake", "https://example.com", fetch)
+    plan = open_run(tmp_path, "seed", 2, [leaky], [SHOP])
+    jobs = build_jobs([leaky], plan, set())
+    asyncio.run(Run(tmp_path, {"LEAKY_KEY": key}, concurrency=1, backoff_start=0).execute(jobs))
+    text = (tmp_path / "calls.jsonl").read_text()
+    assert key not in text
+    assert text.count("<hidden>") == 2

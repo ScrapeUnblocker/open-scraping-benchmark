@@ -79,8 +79,10 @@ def as_status(value: object) -> int | None:
     return None
 
 
-def html_from_json(response: httpx.Response, html_path: tuple[str, ...], status_path: tuple[str, ...]) -> Fetched:
-    """Unwrap a JSON API answer: the page HTML at `html_path`, the target's status at `status_path`.
+def html_from_json(
+    response: httpx.Response, html_path: tuple[str, ...], status_path: tuple[str, ...] | None = None
+) -> Fetched:
+    """Unwrap a JSON API answer: the page HTML at `html_path`, the target's status at `status_path` when it has one.
 
     A non-2xx answer, or one without the HTML, is kept as it came so the saved body shows why.
     """
@@ -90,4 +92,5 @@ def html_from_json(response: httpx.Response, html_path: tuple[str, ...], status_
     html = field(payload, *html_path)
     if not isinstance(html, str):
         return Fetched(response.status_code, response.content, note=f"no {'.'.join(html_path)} in response")
-    return Fetched(response.status_code, html.encode(), origin_status=as_status(field(payload, *status_path)))
+    origin_status = as_status(field(payload, *status_path)) if status_path else None
+    return Fetched(response.status_code, html.encode(), origin_status=origin_status)

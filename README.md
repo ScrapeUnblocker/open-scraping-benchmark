@@ -24,8 +24,10 @@ with a single configuration for every site: the one its documentation recommends
 | Provider        | Settings                                         | Adapter                                                      | Keys                                      |
 | --------------- | ------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------- |
 | Bright Data     | Web Unlocker API, `format=raw`                   | [`brightdata.py`](src/osb/providers/brightdata.py)           | `BRIGHT_DATA_API_KEY`, `BRIGHT_DATA_ZONE` |
+| Context.dev     | `/v1/web/scrape`, `formats.html`, `maxAgeMs=0`   | [`contextdev.py`](src/osb/providers/contextdev.py)           | `CONTEXT_DEV_API_KEY`                     |
 | Nimble          | Extract API v2, `driver=vx10-pro`, `render=true` | [`nimble.py`](src/osb/providers/nimble.py)                   | `NIMBLE_API_KEY`                          |
 | ScrapeUnblocker | `/getPageSource`, default settings               | [`scrapeunblocker.py`](src/osb/providers/scrapeunblocker.py) | `SCRAPEUNBLOCKER_API_KEY`                 |
+| Scrapingdog     | `/scrape`, `dynamic=true`, `premium=true`        | [`scrapingdog.py`](src/osb/providers/scrapingdog.py)         | `SCRAPINGDOG_API_KEY`                     |
 | Zyte API        | `/v1/extract`, `browserHtml=true`                | [`zyte.py`](src/osb/providers/zyte.py)                       | `ZYTE_API_KEY`                            |
 
 A provider that meets the rule is missing? [Open an issue](../../issues/new?template=provider.yml).

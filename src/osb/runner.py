@@ -150,6 +150,15 @@ def build_jobs(providers: Sequence[Provider], plan: Plan, done: set[tuple[str, s
     return jobs
 
 
+def hide_keys(text: str, provider: Provider, env: Mapping[str, str]) -> str:
+    """`text` with the provider's key values replaced: a key sent as a URL parameter can come back in an error."""
+    for name in provider.env_keys:
+        value = env.get(name, "").strip()
+        if value:
+            text = text.replace(value, "<hidden>")
+    return text
+
+
 class Run:
     def __init__(
         self,
@@ -219,6 +228,9 @@ class Run:
         body_path.parent.mkdir(parents=True, exist_ok=True)
         body_path.write_bytes(gzip.compress(body))
         verdict, reason = judge(job.page, status, body)
+        problem = error or (fetched.note if fetched else None)
+        if problem:
+            problem = hide_keys(problem, job.provider, self.env)
         row: dict[str, Any] = {
             "provider": job.provider.name,
             "domain": job.domain,
@@ -229,7 +241,7 @@ class Run:
             "status": status,
             "origin_status": fetched.origin_status if fetched else None,
             "bytes": len(body),
-            "error": error or (fetched.note if fetched else None),
+            "error": problem,
             "retries_429": retries,
             "verdict": verdict.value,
             "reason": reason,
@@ -239,7 +251,7 @@ class Run:
             row["account_limit"] = True
             self.stopped.add(job.provider.name)
         if status is not None and not 200 <= status < 300 and body and len(body) < 2 * ERROR_BODY_CHARS:
-            row["error_body"] = body[:ERROR_BODY_CHARS].decode("utf-8", "replace")
+            row["error_body"] = hide_keys(body[:ERROR_BODY_CHARS].decode("utf-8", "replace"), job.provider, self.env)
         with (self.run_dir / "calls.jsonl").open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
         logger.info(
@@ -252,7 +264,7 @@ class Run:
             secs,
             verdict.value,
             f" ({reason})" if reason else "",
-            f"  {error}" if error else "",
+            f"  {problem}" if error and problem else "",
         )
         if row.get("account_limit"):
             logger.warning("%s hit its account limit and is stopped for this run", job.provider.name)
