@@ -156,6 +156,15 @@ def test_item_urls_drop_tracking_queries_and_score_above_lists() -> None:
     assert detail_score(f"{SITE}/p/123456") > detail_score(f"{SITE}/search?q=toys")
 
 
+def test_a_parameter_repeating_the_item_id_stays() -> None:
+    item = "https://www.bestbuy.com/site/polaroid-one600-classic-instant-camera/6655014.p"
+    assert normalize(f"{item}?skuId=6655014&intl=nosplash") == f"{item}?skuId=6655014"
+    assert tidy_queries([f"{item}?skuId=6655014", f"{SITE}/p/123456?ref=x"], 10) == [
+        f"{item}?skuId=6655014",
+        f"{SITE}/p/123456",
+    ]
+
+
 def test_sites_file_and_rendered_url_file() -> None:
     text = "# top sites\nshop-example.com\nhttps://www.other.com/x  # note\nads.example.co.uk  inurl:details  \n"
     assert parse_sites(text + "shop-example.com inurl:p\n") == [

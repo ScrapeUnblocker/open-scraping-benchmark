@@ -10,6 +10,7 @@ from urllib.parse import quote, urljoin, urlsplit
 from osb.targets import Page, url_marker
 
 MIN_BYTES = 3000
+ALIEXPRESS_ID_OFFSET = 2**51
 """Real pages are far larger; anything smaller is an error or challenge stub."""
 
 BLOCK_TITLES = (
@@ -99,6 +100,27 @@ def visible_text(html: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
+def without_address_echoes(html_lower: str, url: str) -> str:
+    """The page without URL-encoded copies of its own address: ad and tracking links carry the requested address
+    whatever the page holds, so an id found only inside them does not make it the real page."""
+    parts = urlsplit(url)
+    for address in (f"{parts.path}?{parts.query}" if parts.query else "", parts.path):
+        once = quote(address, safe="") if address else ""
+        for echo in (quote(once, safe=""), once):
+            if echo:
+                html_lower = html_lower.replace(echo.lower(), " ")
+    return html_lower
+
+
+def marker_forms(url: str, marker: str) -> list[str]:
+    """The marker and any other form the site gives the same id. AliExpress shows some items under an internal id,
+    the public one plus 2**51 (1005001437426372 as 3256801251111620)."""
+    host = (urlsplit(url).hostname or "").lower()
+    if marker.isdigit() and (host == "aliexpress.com" or host.endswith(".aliexpress.com")):
+        return [marker, str(int(marker) + ALIEXPRESS_ID_OFFSET)]
+    return [marker]
+
+
 def site_status(status: int | None, origin_status: int | None) -> int | None:
     """The status to judge: the site's own answer when the provider reports it, else the provider's.
 
@@ -128,8 +150,8 @@ def judge(page: Page, status: int | None, body: bytes) -> tuple[Verdict, str]:
     marker = (page.expect or url_marker(page.url) or "").lower()
     if not marker:
         return Verdict.OK, ""
-    html_lower = html.lower()
-    if marker in html_lower or quote(marker).lower() in html_lower:
+    html_lower = without_address_echoes(html.lower(), page.url)
+    if any(form in html_lower or quote(form).lower() in html_lower for form in marker_forms(page.url, marker)):
         return Verdict.OK, ""
     moved = moved_to(page.url, html, marker)
     if moved:

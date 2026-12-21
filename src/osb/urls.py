@@ -203,27 +203,35 @@ def detail_score(url: str) -> int:
 
 
 def normalize(url: str) -> str:
-    """An https URL without its fragment and tracking parameters; an item URL also without its query, which only
-    carries tracking once the path names the item. A partner tag (`aid`, `label`) would credit someone for our calls.
+    """An https URL without its fragment and tracking parameters; an item URL also without the rest of its query,
+    which only carries tracking once the path names the item (item_query). A partner tag (`aid`, `label`) would
+    credit someone for our calls.
     """
     parts = urlsplit(url)._replace(fragment="")
     if parts.scheme == "http":
         parts = parts._replace(scheme="https")
     if item_id(parts.path):
-        return parts._replace(query="").geturl()
+        return parts._replace(query=item_query(parts.path, parts.query)).geturl()
     kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not is_tracking(k)]
     return parts._replace(query=urlencode(kept)).geturl()
 
 
+def item_query(path: str, query: str) -> str:
+    """Only the query parameters that repeat the path's item id (`/6655014.p?skuId=6655014`): a site may serve an
+    empty page without them, though the path already names the item."""
+    found = item_id(path)
+    return urlencode([(k, v) for k, v in parse_qsl(query, keep_blank_values=True) if found and v.lower() == found])
+
+
 def tidy_queries(urls: list[str], count: int) -> list[str]:
     """The same URLs, one for one, with only the query parameters that name the page. When the paths alone name
-    most of the pages, or `count` of them, the query is search context (`?hpos=3&srepoch=...`) and goes, so one
-    hotel found from two searches is one page; when pages share a path (`/viewjob?jk=...`), only the parameter whose
-    value differs most between them stays (`jk`, not `from` or `lang`)."""
+    most of the pages, or `count` of them, the query is search context (`?hpos=3&srepoch=...`) and goes but for
+    item_query, so one hotel found from two searches is one page; when pages share a path (`/viewjob?jk=...`), only
+    the parameter whose value differs most between them stays (`jk`, not `from` or `lang`)."""
     parts = [urlsplit(url) for url in urls]
     paths = len({part._replace(query="") for part in parts})
     if paths * 2 > len(urls) or paths >= count:
-        return [part._replace(query="").geturl() for part in parts]
+        return [part._replace(query=item_query(part.path, part.query)).geturl() for part in parts]
     queries = [parse_qsl(part.query, keep_blank_values=True) for part in parts]
     values: dict[str, set[str]] = {}
     for query in queries:

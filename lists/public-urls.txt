@@ -39,16 +39,16 @@ https://www.target.com/p/womens-funny-t-shirts-love-prey-eat-sarcastic-praying-m
 https://www.target.com/p/pinspark-sweat-shorts-women-baggy-soft-athletic-short-lounge-cargo-shorts-high-waisted-drawstring-with-pockets/-/A-1010285828
 
 # www.bestbuy.com: 10 from sitemap https://sitemaps.bestbuy.com/sitemaps_pdp.0000.xml.gz
-https://www.bestbuy.com/site/2-way-horn-book-shelf-speaker/5378931.p
-https://www.bestbuy.com/site/dynex-10-pack-16x-dvd-r-discs-with-video-boxes/7125942.p
-https://www.bestbuy.com/site/misc/5806508.p
-https://www.bestbuy.com/site/action-sport-drives-qs-killer-waves-16gb-usb-2-0-flash-drive/6576675.p
-https://www.bestbuy.com/site/polaroid-one600-classic-instant-camera/6655014.p
-https://www.bestbuy.com/site/dynex-3-usb-3-0-a-male-to-b-male-cable/6392508.p
-https://www.bestbuy.com/site/dynex-2-right-angle-serial-ata-2-0-cable/7002904.p
-https://www.bestbuy.com/site/netgear-1-port-powerline-adapter-kit/8919708.p
-https://www.bestbuy.com/site/dynex-optical-coaxial-digital-audio-to-analog-audio-converter-black/6867159.p
-https://www.bestbuy.com/site/dynex-10-pack-4x-dvd-r-discs-with-video-boxes/7124818.p
+https://www.bestbuy.com/site/2-way-horn-book-shelf-speaker/5378931.p?skuId=5378931
+https://www.bestbuy.com/site/dynex-10-pack-16x-dvd-r-discs-with-video-boxes/7125942.p?skuId=7125942
+https://www.bestbuy.com/site/misc/5806508.p?skuId=5806508
+https://www.bestbuy.com/site/action-sport-drives-qs-killer-waves-16gb-usb-2-0-flash-drive/6576675.p?skuId=6576675
+https://www.bestbuy.com/site/polaroid-one600-classic-instant-camera/6655014.p?skuId=6655014
+https://www.bestbuy.com/site/dynex-3-usb-3-0-a-male-to-b-male-cable/6392508.p?skuId=6392508
+https://www.bestbuy.com/site/dynex-2-right-angle-serial-ata-2-0-cable/7002904.p?skuId=7002904
+https://www.bestbuy.com/site/netgear-1-port-powerline-adapter-kit/8919708.p?skuId=8919708
+https://www.bestbuy.com/site/dynex-optical-coaxial-digital-audio-to-analog-audio-converter-black/6867159.p?skuId=6867159
+https://www.bestbuy.com/site/dynex-10-pack-4x-dvd-r-discs-with-video-boxes/7124818.p?skuId=7124818
 
 # www.homedepot.com: 10 from sitemap https://www.homedepot.com/sitemap/C/Content/Article/Article-0.xml, sitemap https://www.homedepot.com/sitemap/P/PIPs/PIP/PIP-0.xml
 https://www.homedepot.com/p/phyfalip-12V-150W-Black-Portable-Car-Heater-2-In-1-Heating-Cooling-Fan-Rotatable-Demister-Defroster-with-4-92ft-Cord-SA11-318527G/337833271

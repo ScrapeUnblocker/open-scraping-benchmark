@@ -50,8 +50,10 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
 - **Content check.** A call passes only when the provider answered `2xx`, the site's own status (when the provider
   reports it) is `2xx` too, and the body is the real page: at least
   3 KB, no known challenge, block or login page, and the page's marker present: the text given in the file, else
-  the item id from the URL (`/p/123456`, `B0CX23V2ZK`, `?id=412345678`), else the URL's last path segment. The rules
-  are in [`src/osb/validate.py`](src/osb/validate.py), identical for every provider.
+  the item id from the URL (`/p/123456`, `B0CX23V2ZK`, `?id=412345678`), else the URL's last path segment. A marker
+  found only inside a URL-encoded copy of the page's own address (an ad or login link carries it on any page) does
+  not count; AliExpress's internal id for an item (its public id plus 2^51) does. The rules are in
+  [`src/osb/validate.py`](src/osb/validate.py), identical for every provider.
 - **Pages gone from their site.** When two providers are told `404` or `410` by the site, or are shown another page
   that the site names in its own canonical link (a sold car answered with the dealer's inventory list), the page is
   left out of every provider's totals and the report says how many. One such answer is enough when no provider got
@@ -96,7 +98,9 @@ key for are skipped.
 A site given as a URL with a path, such as `https://www.carmax.com/cars`, also takes item links from that listing
 page, for sites whose item pages are in no sitemap and no search index. Tracking parameters (`utm_*`, `aid`, `label`
 and the like) are dropped from every page URL, and so is the rest of a query that does not name the page: when a
-site's paths tell its pages apart, the query goes entirely (one hotel found from two searches is one page); when its
+site's paths tell its pages apart, the query goes but for a parameter that repeats the path's item id
+(`/6655014.p?skuId=6655014`, without which a site may serve an empty page), so one hotel found from two searches is
+one page; when its
 pages share a path (`/viewjob?jk=...`), only the parameter whose value differs between them stays. Links are kept as https, and an
 id that is a typed example (`abcdef0123456789`, which search engines index like any link) is left out.
 Sites that refuse a direct request can be read through a provider with `--via <name>`; which pages are picked

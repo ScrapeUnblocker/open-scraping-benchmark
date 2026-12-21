@@ -90,3 +90,21 @@ def test_missing_text_on_the_page_itself_is_still_the_wrong_page() -> None:
 
 def test_a_russian_security_check_is_blocked() -> None:
     assert judge(LISTING, 200, page("Доступ ограничен: проверка безопасности", "123456"))[0] is Verdict.BLOCKED
+
+
+def test_an_id_only_inside_encoded_copies_of_the_address_is_the_wrong_page() -> None:
+    once = "https%3A%2F%2Fwww.etsy.com%2Flisting%2F123456%2Fmug"
+    twice = once.replace("%", "%25")
+    gate = (
+        f'<a href="/account-verification?go={twice}">Log in</a><iframe src="https://ads.example/p?u={once}"></iframe>'
+    )
+    assert judge(LISTING, 200, page("Shop", gate))[0] is Verdict.WRONG_PAGE
+    assert judge(LISTING, 200, page("Mug", gate + '<link rel="canonical" href="/listing/123456/">'))[0] is Verdict.OK
+
+
+def test_aliexpress_internal_id_is_the_same_item() -> None:
+    item = Page("https://www.aliexpress.com/item/1005001437426372.html")
+    internal = '<link rel="canonical" href="https://www.aliexpress.com/item/3256801251111620.html">'
+    assert judge(item, 200, page("Speaker", internal))[0] is Verdict.OK
+    other = internal.replace("3256801251111620", "3256801251111621")
+    assert judge(item, 200, page("Speaker", other))[0] is Verdict.MOVED
