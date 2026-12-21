@@ -147,46 +147,6 @@ def test_nimble_unwraps_data_html() -> None:
     assert fetched == Fetched(200, b"<html>x</html>", origin_status=403)
 
 
-def test_contextdev_asks_for_fresh_html_and_unwraps_it() -> None:
-    seen: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        return httpx.Response(
-            200, json={"url": "https://example.com/p/1", "html": {"success": True, "data": "<html>x</html>"}}
-        )
-
-    fetched = fetch_with(get_provider("contextdev"), handler)
-    assert seen[0].method == "POST"
-    assert seen[0].url.path == "/v1/web/scrape"
-    assert seen[0].headers["authorization"] == f"Bearer {KEYS['CONTEXT_DEV_API_KEY']}"
-    assert json.loads(seen[0].content) == {"url": "https://example.com/p/1", "formats": {"html": True}, "maxAgeMs": 0}
-    assert fetched == Fetched(200, b"<html>x</html>")
-    blocked = {"html": {"success": False, "data": None, "error_code": "WEBSITE_BLOCKED"}}
-    refused = fetch_with(get_provider("contextdev"), lambda _: httpx.Response(200, json=blocked))
-    assert refused.note == "no html.data in response"
-    assert b"WEBSITE_BLOCKED" in refused.body
-
-
-def test_scrapingdog_request() -> None:
-    seen: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        return httpx.Response(200, content=b"<html>page</html>")
-
-    fetched = fetch_with(get_provider("scrapingdog"), handler)
-    assert seen[0].method == "GET"
-    assert seen[0].url.path == "/scrape"
-    assert dict(seen[0].url.params) == {
-        "api_key": KEYS["SCRAPINGDOG_API_KEY"],
-        "url": "https://example.com/p/1",
-        "dynamic": "true",
-        "premium": "true",
-    }
-    assert fetched == Fetched(200, b"<html>page</html>")
-
-
 def test_json_adapters_keep_errors_and_odd_answers_as_they_came() -> None:
     zyte = get_provider("zyte")
     error = fetch_with(zyte, lambda _: httpx.Response(520, json={"detail": "website ban"}))

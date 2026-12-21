@@ -4,17 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
-from osb.providers import brightdata, contextdev, nimble, scrapeunblocker, scrapingdog, zyte
+from osb.providers import brightdata, nimble, scrapeunblocker, zyte
 from osb.providers.base import Fetched, Provider
 
 __all__ = ["PROVIDERS", "Fetched", "Provider", "get_provider", "is_placeholder", "missing_keys", "readiness"]
 
 PROVIDERS: tuple[Provider, ...] = (
     brightdata.PROVIDER,
-    contextdev.PROVIDER,
     nimble.PROVIDER,
     scrapeunblocker.PROVIDER,
-    scrapingdog.PROVIDER,
     zyte.PROVIDER,
 )
 """Every provider in the benchmark. The inclusion rule is in README.md ("Providers")."""

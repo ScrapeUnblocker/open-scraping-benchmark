@@ -37,14 +37,12 @@ keys, and providers are welcome to correct their own adapter by pull request.
 Included are providers that sell their scraping API self-serve and pay as you go, with no monthly plan. Each runs
 with one configuration for every site: the one its documentation recommends for protected sites.
 
-| Provider        | Settings                                         | Adapter                                                      | In runs          |
-| --------------- | ------------------------------------------------ | ------------------------------------------------------------ | ---------------- |
-| Bright Data     | Web Unlocker API, `format=raw`                   | [`brightdata.py`](src/osb/providers/brightdata.py)           | since 2026-12-18 |
-| Context.dev     | `/v1/web/scrape`, `formats.html`, `maxAgeMs=0`   | [`contextdev.py`](src/osb/providers/contextdev.py)           | not yet          |
-| Nimble          | Extract API v2, `driver=vx10-pro`, `render=true` | [`nimble.py`](src/osb/providers/nimble.py)                   | since 2026-12-18 |
-| ScrapeUnblocker | `/getPageSource`, default settings               | [`scrapeunblocker.py`](src/osb/providers/scrapeunblocker.py) | since 2026-12-18 |
-| Scrapingdog     | `/scrape`, `dynamic=true`, `premium=true`        | [`scrapingdog.py`](src/osb/providers/scrapingdog.py)         | not yet          |
-| Zyte API        | `/v1/extract`, `browserHtml=true`                | [`zyte.py`](src/osb/providers/zyte.py)                       | since 2026-12-18 |
+| Provider        | Settings                                         | Adapter                                                      |
+| --------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| Bright Data     | Web Unlocker API, `format=raw`                   | [`brightdata.py`](src/osb/providers/brightdata.py)           |
+| Nimble          | Extract API v2, `driver=vx10-pro`, `render=true` | [`nimble.py`](src/osb/providers/nimble.py)                   |
+| ScrapeUnblocker | `/getPageSource`, default settings               | [`scrapeunblocker.py`](src/osb/providers/scrapeunblocker.py) |
+| Zyte API        | `/v1/extract`, `browserHtml=true`                | [`zyte.py`](src/osb/providers/zyte.py)                       |
 
 A provider that meets the rule is missing? [Open an issue](../../issues/new?template=provider.yml).
 
