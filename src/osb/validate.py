@@ -10,8 +10,8 @@ from urllib.parse import quote, urljoin, urlsplit
 from osb.targets import Page, url_marker
 
 MIN_BYTES = 3000
-ALIEXPRESS_ID_OFFSET = 2**51
 """Real pages are far larger; anything smaller is an error or challenge stub."""
+ALIEXPRESS_ID_OFFSET = 2**51
 
 BLOCK_TITLES = (
     "just a moment",
@@ -44,7 +44,12 @@ BLOCK_TEXTS = (
     "is blocked your access to",
     "toegang geblokkeerd je toegang tot",
     "accès bloqué votre accès à",
+    "para continuar, ingresa a tu cuenta",
+    "estamos haciendo una revisión de seguridad",
 )
+BLOCK_HTML = ("const challengeloadtime=",)
+"""Challenge pages that copy the item's own title and canonical link (Mercado Libre's micro-landing), told apart
+only by their script."""
 TEXT_SCAN_CHARS = 20_000
 LOGIN_TITLES = ("log in", "login", "sign in", "sign-in")
 
@@ -141,7 +146,11 @@ def judge(page: Page, status: int | None, body: bytes) -> tuple[Verdict, str]:
     title = page_title(html)
     title_lower = title.lower()
     text = visible_text(html)[:TEXT_SCAN_CHARS]
-    if any(marker in title_lower for marker in BLOCK_TITLES) or any(marker in text for marker in BLOCK_TEXTS):
+    if (
+        any(marker in title_lower for marker in BLOCK_TITLES)
+        or any(marker in text for marker in BLOCK_TEXTS)
+        or any(marker in html.lower() for marker in BLOCK_HTML)
+    ):
         return Verdict.BLOCKED, f"block page {title[:40]!r}"
     if len(body) < MIN_BYTES:
         return Verdict.BLOCKED, f"{len(body)} bytes {title[:30]!r}"

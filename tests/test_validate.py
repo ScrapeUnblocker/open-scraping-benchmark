@@ -108,3 +108,14 @@ def test_aliexpress_internal_id_is_the_same_item() -> None:
     assert judge(item, 200, page("Speaker", internal))[0] is Verdict.OK
     other = internal.replace("3256801251111620", "3256801251111621")
     assert judge(item, 200, page("Speaker", other))[0] is Verdict.MOVED
+
+
+def test_mercado_libre_bot_pages_are_blocked() -> None:
+    item = Page("https://articulo.mercadolibre.com.mx/MLM-3367946449-mini-altavoz-_JM")
+    canonical = f'<link rel="canonical" href="{item.url}">'
+    wall = "<p>¡Hola! Para continuar, ingresa a tu cuenta</p>"
+    captcha = "<p>Estamos haciendo una revisión de seguridad</p><p>Solo toma unos segundos.</p>"
+    landing = '<h1>Mini Altavoz</h1><script type="module">const challengeLoadTime=Date.now()</script>'
+    for body in (wall, captcha, landing):
+        assert judge(item, 200, page("Mercado Libre", canonical + body))[0] is Verdict.BLOCKED
+    assert judge(item, 200, page("Mini Altavoz", canonical + "<h1>Mini Altavoz</h1>"))[0] is Verdict.OK
