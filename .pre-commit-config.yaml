@@ -11,6 +11,11 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=500]
+        exclude: ^results/public/
+      - id: check-added-large-files
+        name: check published run size
+        args: [--maxkb=5000]
+        files: ^results/public/
       - id: detect-private-key
 
   - repo: https://github.com/gitleaks/gitleaks
