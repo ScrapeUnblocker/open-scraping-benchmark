@@ -31,7 +31,9 @@ logger = logging.getLogger(__name__)
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
 )
-TIMEOUT_SECONDS = 60.0
+DIRECT_TIMEOUT_SECONDS = 30.0
+PROVIDER_TIMEOUT_SECONDS = 180.0
+"""As long as a benchmark call may take: a provider rendering a hard page can need a minute or more."""
 MAX_LIST_PAGES = 3
 """Category pages read from the home page when sitemaps and the home page give too few item pages."""
 MAX_SITEMAP_READS = 10
@@ -112,7 +114,8 @@ class SiteUrls:
 
 class Reader:
     """Reads a URL as text: directly, then through the `via` provider when the site refuses. Searches through
-    the `searcher` provider."""
+    the `searcher` provider. A host that once left a direct request unanswered is read only through the provider
+    afterwards, so a site that drops our requests costs one timeout, not one per sitemap."""
 
     def __init__(
         self,
@@ -125,6 +128,7 @@ class Reader:
         self.via = via
         self.env = env
         self.searcher = searcher
+        self.unanswered: set[str] = set()
 
     async def search(self, query: str) -> list[str]:
         """Result URLs of a web search through the `searcher` provider; none without one."""
@@ -156,8 +160,16 @@ class Reader:
         return text if holds(text, expect) else None
 
     async def direct(self, url: str) -> str | None:
+        host = httpx.URL(url).host
+        if host in self.unanswered:
+            return None
         try:
-            response = await self.client.get(url, headers={"User-Agent": USER_AGENT}, follow_redirects=True)
+            response = await self.client.get(
+                url, headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=DIRECT_TIMEOUT_SECONDS
+            )
+        except httpx.TransportError:
+            self.unanswered.add(host)
+            return None
         except httpx.HTTPError:
             return None
         return decode(response.content) if response.is_success else None
@@ -385,7 +397,7 @@ async def build(
     searcher: Provider | None = None,
 ) -> list[SiteUrls]:
     limit = asyncio.Semaphore(SITE_CONCURRENCY)
-    async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
+    async with httpx.AsyncClient(timeout=PROVIDER_TIMEOUT_SECONDS) as client:
         reader = Reader(client, via, env, searcher)
 
         async def one(site: Site) -> SiteUrls:

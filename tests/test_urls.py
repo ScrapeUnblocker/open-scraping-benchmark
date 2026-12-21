@@ -102,6 +102,32 @@ def test_provider_reads_only_what_the_site_refuses() -> None:
     assert len(result.urls) == 10
 
 
+def test_a_host_that_leaves_a_request_unanswered_is_read_through_the_provider_after_that() -> None:
+    direct: list[str] = []
+    through: list[str] = []
+    sitemaps = [f"{SITE}/sitemap-{n}.xml" for n in range(3)]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        direct.append(str(request.url))
+        raise httpx.ReadTimeout("no answer", request=request)
+
+    async def fetch(_client: httpx.AsyncClient, url: str, _env: Mapping[str, str]) -> Fetched:
+        through.append(url)
+        if url.endswith("/robots.txt"):
+            return Fetched(200, "".join(f"Sitemap: {u}\n" for u in sitemaps).encode())
+        return Fetched(200, urlset(ITEMS[:4]).encode())
+
+    async def go() -> SiteUrls:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            reader = Reader(client, Provider("via", "Via", (), "fake", "https://example.com", fetch), {})
+            return await collect(reader, Site("shop-example.com", "", ""), 10, random.Random("seed"))
+
+    result = asyncio.run(go())
+    assert direct == [f"{SITE}/robots.txt"]
+    assert through[:4] == [f"{SITE}/robots.txt", *sitemaps]
+    assert len(result.urls) == 4
+
+
 def searching(results: list[str], asked: list[str]) -> Provider:
     async def fetch(_client: httpx.AsyncClient, _url: str, _env: Mapping[str, str]) -> Fetched:
         raise AssertionError("the searcher only searches here")
