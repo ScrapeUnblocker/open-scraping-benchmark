@@ -50,27 +50,63 @@ def gone_pages(calls: Sequence[Call]) -> set[tuple[str, int]]:
     return {page for page, count in told.items() if count >= MIN_GONE_REPORTS or page not in fetched}
 
 
-def load_calls(run_dir: Path) -> list[Call]:
-    """Every scored call in the run. Account-limit rows are not calls.
+def scored_rows(run_dir: Path) -> list[dict[str, Any]]:
+    """The run's calls.jsonl rows, each with the verdict and reason of the current content check. Account-limit rows
+    are not calls and are left out.
 
-    A call is judged again from its saved body, so a corrected content check re-scores old runs. A published run has
-    no bodies; its calls keep the verdict recorded when it ran.
+    A row with its saved body is judged again from it, so a corrected content check re-scores old runs. A published
+    run has no bodies; its rows keep the verdict they were published with.
     """
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     expects = {page.url: page.expect for pages in pages_from_meta(meta).values() for page in pages}
-    calls = []
+    rows = []
     for line in (run_dir / "calls.jsonl").read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         if row.get("account_limit"):
             continue
         body_path = run_dir / row["body"]
-        status = site_status(row["status"], row.get("origin_status"))
         if body_path.is_file():
-            body = gzip.decompress(body_path.read_bytes())
-            verdict, reason = judge(Page(row["url"], expects.get(row["url"])), status, body)
-        else:
-            verdict, reason = Verdict(row["verdict"]), row["reason"]
-        calls.append(Call(row["provider"], row["domain"], row["idx"], status, row["secs"], verdict, reason))
+            status = site_status(row["status"], row.get("origin_status"))
+            verdict, reason = judge(
+                Page(row["url"], expects.get(row["url"])), status, gzip.decompress(body_path.read_bytes())
+            )
+            row = {**row, "verdict": verdict.value, "reason": reason}
+        rows.append(row)
+    return rows
+
+
+def load_calls(run_dir: Path) -> list[Call]:
+    """Every scored call in the run (see scored_rows)."""
+    return [
+        Call(
+            row["provider"],
+            row["domain"],
+            row["idx"],
+            site_status(row["status"], row.get("origin_status")),
+            row["secs"],
+            Verdict(row["verdict"]),
+            row["reason"],
+        )
+        for row in scored_rows(run_dir)
+    ]
+
+
+def publish(run_dir: Path, out: Path) -> list[Call]:
+    """Write the run as published: run.json, calls.jsonl with every verdict from the current content check, and the
+    report scored from that file alone, as anyone without the bodies would score it. A published run is never
+    overwritten: a re-scored one is published under a new name.
+    """
+    if out.exists():
+        raise FileExistsError(f"{out} exists; a published run is not overwritten")
+    rows = scored_rows(run_dir)
+    out.mkdir(parents=True)
+    meta_text = (run_dir / "run.json").read_text(encoding="utf-8")
+    (out / "run.json").write_text(meta_text, encoding="utf-8")
+    (out / "calls.jsonl").write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
+    )
+    calls = load_calls(out)
+    (out / "report.md").write_text(render(json.loads(meta_text), calls), encoding="utf-8")
     return calls
 
 

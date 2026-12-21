@@ -7,7 +7,7 @@ How often does a web scraping API return the real page from a site behind anti-b
 This benchmark sends every provider the same fresh URLs at the same time and checks the content of every answer:
 a `200` with a challenge page or the wrong page counts as a failure.
 
-> **Status:** pre-release. The first published run is pending.
+> **Status:** pre-release. First published run: [`results/public/2026-12-18`](results/public/2026-12-18/report.md).
 
 ## Disclosure
 
@@ -76,6 +76,7 @@ uv run osb urls examples/sites.txt --out urls.txt       # fresh pages for your s
 uv run osb run urls.txt --dry-run                       # what a run would send; sends nothing
 uv run osb run urls.txt                                 # writes results/<today>/
 uv run osb report results/<today>
+uv run osb publish results/<today>                      # re-scored copy without bodies in results/public/<run date>/
 ```
 
 Progress and totals are logged to stderr; `osb --log-level WARNING ...` logs only problems. Run it from any branch
@@ -130,9 +131,13 @@ Response bodies are not published: they are tens of megabytes per run and they a
 
 ```bash
 uv run osb urls lists/public-sites.txt --out lists/public-urls.txt --search scrapeunblocker --via scrapeunblocker
-uv run osb run lists/public-urls.txt --out results/public/<today>
-uv run osb report results/public/<today>
+uv run osb run lists/public-urls.txt --out results/<today>
+uv run osb publish results/<today>
 ```
+
+`osb publish` scores the run with the current content check, writes every call's verdict into the published
+`calls.jsonl` and the report from that file alone, as anyone without the bodies would score it. A published run is
+never overwritten.
 
 Only those three files can be committed under `results/`: `.gitignore` leaves out everything else, a pre-commit hook
 refuses it, and a test fails if it is tracked.

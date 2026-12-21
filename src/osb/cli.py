@@ -1,4 +1,4 @@
-"""osb providers | urls | run | report: see README.md "Usage"."""
+"""osb providers | urls | run | report | publish: see README.md "Usage"."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from dotenv import find_dotenv, load_dotenv
 
 from osb.providers import PROVIDERS, Provider, get_provider, missing_keys, readiness
-from osb.report import load_calls, render, seconds, summarize_run
+from osb.report import Call, load_calls, publish, render, seconds, summarize_run
 from osb.runner import Run, build_jobs, open_run, recorded_keys
 from osb.targets import Target, load_url_file
 from osb.urls import build, parse_sites, render_file
@@ -71,6 +71,10 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 
     report = commands.add_parser("report", help="score a run directory and write its report.md")
     report.add_argument("run_dir", type=Path)
+
+    publish_cmd = commands.add_parser("publish", help="copy a run, re-scored and without bodies, to results/public")
+    publish_cmd.add_argument("run_dir", type=Path)
+    publish_cmd.add_argument("--out", type=Path, help="published run directory (default: results/public/<run date>)")
     return parser.parse_args(argv)
 
 
@@ -144,12 +148,7 @@ def run_command(args: argparse.Namespace) -> int:
     return 0
 
 
-def report_command(args: argparse.Namespace) -> int:
-    run_dir: Path = args.run_dir
-    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    calls = load_calls(run_dir)
-    report = run_dir / "report.md"
-    report.write_text(render(meta, calls), encoding="utf-8")
+def log_totals(calls: Sequence[Call]) -> None:
     for s in summarize_run(calls):
         logger.info(
             "%s: %d of %d OK (%.1f%%), median %s, p90 %s",
@@ -160,7 +159,29 @@ def report_command(args: argparse.Namespace) -> int:
             seconds(s.median_ok_secs),
             seconds(s.p90_ok_secs),
         )
+
+
+def report_command(args: argparse.Namespace) -> int:
+    run_dir: Path = args.run_dir
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    calls = load_calls(run_dir)
+    report = run_dir / "report.md"
+    report.write_text(render(meta, calls), encoding="utf-8")
+    log_totals(calls)
     logger.info("Wrote %s", report)
+    return 0
+
+
+def publish_command(args: argparse.Namespace) -> int:
+    run_dir: Path = args.run_dir
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    out: Path = args.out or Path("results") / "public" / meta["started"][:10]
+    if out.exists():
+        logger.error("%s exists; a published run is not overwritten", out)
+        return 1
+    calls = publish(run_dir, out)
+    log_totals(calls)
+    logger.info("Published %s to %s", run_dir, out)
     return 0
 
 
@@ -179,6 +200,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return urls_command(args)
     if args.command == "run":
         return run_command(args)
+    if args.command == "publish":
+        return publish_command(args)
     return report_command(args)
 
 

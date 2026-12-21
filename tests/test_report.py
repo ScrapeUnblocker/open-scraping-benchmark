@@ -1,10 +1,13 @@
-"""Report totals: gone pages are left out for everyone, other failures count; a run without bodies still scores."""
+"""Report totals: gone pages are left out for everyone, other failures count; a run without bodies still scores,
+and a published run carries the current verdicts."""
 
 import gzip
 import json
 from pathlib import Path
 
-from osb.report import Call, gone_pages, load_calls, render
+import pytest
+
+from osb.report import Call, gone_pages, load_calls, publish, render
 from osb.validate import Verdict
 
 OK, ERR, MOVED = Verdict.OK, Verdict.PROVIDER_ERROR, Verdict.MOVED
@@ -65,3 +68,39 @@ def test_a_gone_page_wrapped_in_the_providers_200_is_not_a_success(tmp_path: Pat
     row |= {"origin_status": 410, "verdict": "ok", "reason": "", "body": "bodies/a/shop.example/000.html.gz"}
     (tmp_path / "calls.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
     assert load_calls(tmp_path) == [Call("a", "shop.example", 0, 410, 3.0, ERR, "status 410")]
+
+
+def write_run(run_dir: Path, url: str, body: str | None, recorded: str) -> None:
+    meta = {"seed": "s", "started": "2026-12-18T13:35:19+00:00", "providers": {"a": "fake"}}
+    meta |= {"pages": {"shop.example": [{"url": url}]}}
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run.json").write_text(json.dumps(meta), encoding="utf-8")
+    body_path = "bodies/a/shop.example/000.html.gz"
+    row = {"provider": "a", "domain": "shop.example", "idx": 0, "url": url, "secs": 3.0, "status": 200}
+    row |= {"verdict": recorded, "reason": "old reason", "body": body_path}
+    (run_dir / "calls.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    if body is not None:
+        path = run_dir / body_path
+        path.parent.mkdir(parents=True)
+        path.write_bytes(gzip.compress(body.encode()))
+
+
+def test_a_published_run_carries_the_current_verdicts_and_no_bodies(tmp_path: Path) -> None:
+    url = "https://shop.example/p/123456"
+    page = f"<html><head><title>Item 123456</title></head><body>{url} {'x' * 4000}</body></html>"
+    write_run(tmp_path / "run", url, page, recorded="blocked")
+    out = tmp_path / "public" / "2026-12-18"
+    calls = publish(tmp_path / "run", out)
+    assert calls == [Call("a", "shop.example", 0, 200, 3.0, OK, "")]
+    assert sorted(p.name for p in out.iterdir()) == ["calls.jsonl", "report.md", "run.json"]
+    assert json.loads((out / "calls.jsonl").read_text(encoding="utf-8"))["verdict"] == "ok"
+    assert "| a | 1 | 1 | 100.0% |" in (out / "report.md").read_text(encoding="utf-8")
+    assert load_calls(out) == load_calls(tmp_path / "run")
+
+
+def test_a_published_run_is_not_overwritten(tmp_path: Path) -> None:
+    write_run(tmp_path / "run", "https://shop.example/p/123456", None, recorded="ok")
+    out = tmp_path / "public" / "2026-12-18"
+    out.mkdir(parents=True)
+    with pytest.raises(FileExistsError):
+        publish(tmp_path / "run", out)
