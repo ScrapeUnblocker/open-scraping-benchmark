@@ -62,7 +62,7 @@ Details: [docs/method.md](docs/method.md).
 
 ## Usage
 
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/); it installs Python 3.15 for the project if needed.
 
 ```bash
 git clone https://github.com/ScrapeUnblocker/open-scraping-benchmark

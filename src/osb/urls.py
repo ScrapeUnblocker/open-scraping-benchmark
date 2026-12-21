@@ -171,7 +171,7 @@ def decode(body: bytes) -> str:
     if body[:2] == b"\x1f\x8b":
         try:
             body = gzip.decompress(body)
-        except (OSError, EOFError):
+        except OSError, EOFError:
             return ""
     return body.decode("utf-8", "replace")
 
