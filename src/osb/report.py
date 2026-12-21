@@ -93,8 +93,9 @@ def load_calls(run_dir: Path) -> list[Call]:
 
 def publish(run_dir: Path, out: Path) -> list[Call]:
     """Write the run as published: run.json, calls.jsonl with every verdict from the current content check, and the
-    report scored from that file alone, as anyone without the bodies would score it. A published run is never
-    overwritten: a re-scored one is published under a new name.
+    report scored from that file alone, as anyone without the bodies would score it, with the change since the
+    published run before it in `out`'s directory. A published run is never overwritten: a re-scored one is published
+    under a new name.
     """
     if out.exists():
         raise FileExistsError(f"{out} exists; a published run is not overwritten")
@@ -106,7 +107,9 @@ def publish(run_dir: Path, out: Path) -> list[Call]:
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
     )
     calls = load_calls(out)
-    (out / "report.md").write_text(render(json.loads(meta_text), calls), encoding="utf-8")
+    earlier = sorted(p for p in out.parent.iterdir() if p.name < out.name and (p / "run.json").is_file())
+    previous = (earlier[-1].name, load_calls(earlier[-1])) if earlier else None
+    (out / "report.md").write_text(render(json.loads(meta_text), calls, previous), encoding="utf-8")
     return calls
 
 
@@ -170,11 +173,55 @@ def seconds(value: float | None) -> str:
     return "-" if value is None else f"{value:.1f} s"
 
 
-def render(meta: Mapping[str, Any], all_calls: Sequence[Call]) -> str:
-    """The run report as Markdown."""
+def change(now: float, before: float | None) -> str:
+    """A success rate's change in percentage points, or `new` for a provider the earlier run did not have."""
+    return "new" if before is None else f"{100 * (now - before):+.1f} p.p."
+
+
+SITE_CHANGE = 0.3
+"""A site's success rate for a provider must move by this much to be listed as a change since the previous run."""
+
+
+def site_rates(calls: Sequence[Call]) -> dict[tuple[str, str], tuple[int, int]]:
+    """(site, provider) -> (OK calls, calls)."""
+    rates: dict[tuple[str, str], tuple[int, int]] = {}
+    for call in calls:
+        ok, total = rates.get((call.domain, call.provider), (0, 0))
+        rates[call.domain, call.provider] = (ok + (call.verdict is Verdict.OK), total + 1)
+    return rates
+
+
+def site_changes(
+    name: str, before: Mapping[tuple[str, str], tuple[int, int]], now: Mapping[tuple[str, str], tuple[int, int]]
+) -> list[str]:
+    """Sites where a provider's success rate moved by SITE_CHANGE or more since the run `name`."""
+    rows = []
+    for (domain, provider), (ok, total) in now.items():
+        if (domain, provider) not in before:
+            continue
+        ok_before, total_before = before[domain, provider]
+        if abs(ok / total - ok_before / total_before) >= SITE_CHANGE:
+            rows.append([domain, provider, f"{ok_before}/{total_before}", f"{ok}/{total}"])
+    if not rows:
+        return [f"No site moved by {100 * SITE_CHANGE:.0f} p.p. or more for any provider."]
+    return [table(["Site", "Provider", name, "This run"], sorted(rows))]
+
+
+def render(
+    meta: Mapping[str, Any], all_calls: Sequence[Call], previous: tuple[str, Sequence[Call]] | None = None
+) -> str:
+    """The run report as Markdown. Given the previous published run (its name and calls), totals and sites also show
+    the change since it; pages differ between runs, so success rates are compared, not pages.
+    """
     gone = gone_pages(all_calls)
     calls = [call for call in all_calls if call.page not in gone]
     summaries = summarize(calls)
+    before_calls: list[Call] = []
+    if previous is not None:
+        before_gone = gone_pages(previous[1])
+        before_calls = [call for call in previous[1] if call.page not in before_gone]
+    before = {s.provider: s.success for s in summarize(before_calls)}
+    since = [f"Change since {previous[0]}"] if previous is not None else []
     providers = [s.provider for s in summaries]
     domains = [domain for domain in meta["pages"] if any(call.domain == domain for call in calls)]
     out = [
@@ -188,13 +235,25 @@ def render(meta: Mapping[str, Any], all_calls: Sequence[Call]) -> str:
         "## Totals",
         "",
         table(
-            ["Provider", "Calls", "OK", "Success", "Median OK", "p90 OK", "Blocked", "Wrong page", "Provider error"],
+            [
+                "Provider",
+                "Calls",
+                "OK",
+                "Success",
+                *since,
+                "Median OK",
+                "p90 OK",
+                "Blocked",
+                "Wrong page",
+                "Provider error",
+            ],
             [
                 [
                     s.provider,
                     str(s.calls),
                     str(s.ok),
                     f"{100 * s.success:.1f}%",
+                    *([change(s.success, before.get(s.provider))] if previous is not None else []),
                     seconds(s.median_ok_secs),
                     seconds(s.p90_ok_secs),
                     str(s.blocked),
@@ -217,6 +276,9 @@ def render(meta: Mapping[str, Any], all_calls: Sequence[Call]) -> str:
             cells.append(f"{ok}/{len(own)}" if own else "-")
         rows.append(cells)
     out.append(table(["Site", *providers], rows))
+    if previous is not None:
+        out += ["", f"## Sites that changed since {previous[0]}", ""]
+        out += site_changes(previous[0], site_rates(before_calls), site_rates(calls))
     out += ["", "## Settings", ""]
     out += [f"- **{name}**: {settings}" for name, settings in meta["providers"].items()]
     return "\n".join(out) + "\n"

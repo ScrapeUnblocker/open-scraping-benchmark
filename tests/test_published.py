@@ -1,4 +1,4 @@
-"""Only a public run's run.json, calls.jsonl and report.md may be tracked under results/."""
+"""Only history.csv and a public run's run.json, calls.jsonl and report.md may be tracked under results/."""
 
 import re
 import shutil
@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLISHED = re.compile(r"results/public/[^/]+/(run\.json|calls\.jsonl|report\.md)")
+PUBLISHED = re.compile(r"results/public/(history\.csv|[^/]+/(run\.json|calls\.jsonl|report\.md))")
 GIT = shutil.which("git")
 
 pytestmark = pytest.mark.skipif(GIT is None or not (ROOT / ".git").exists(), reason="needs a git checkout")
@@ -28,9 +28,17 @@ def test_only_published_run_files_are_tracked_under_results() -> None:
     assert [path for path in tracked if not PUBLISHED.fullmatch(path)] == []
 
 
-@pytest.mark.parametrize("name", ["run.json", "calls.jsonl", "report.md"])
-def test_a_public_runs_published_files_are_not_ignored(name: str) -> None:
-    assert not ignored(f"results/public/2026-12-17/{name}")
+@pytest.mark.parametrize(
+    "path",
+    [
+        "results/public/2026-12-17/run.json",
+        "results/public/2026-12-17/calls.jsonl",
+        "results/public/2026-12-17/report.md",
+        "results/public/history.csv",
+    ],
+)
+def test_published_files_are_not_ignored(path: str) -> None:
+    assert not ignored(path)
 
 
 @pytest.mark.parametrize(

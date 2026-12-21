@@ -9,18 +9,20 @@ challenge page or the wrong page is a failure.
 
 > **Status:** pre-release.
 
+<!-- latest-run:start -->
 ## Latest run: 2026-12-18
 
-494 item pages on 50 sites. [Full report](results/public/2026-12-18/report.md), with every site and every call.
+480 item pages on 50 sites; 14 pages gone from their site are left out. [Full report](results/public/2026-12-18/report.md) · [All runs](results/public/history.csv)
 
-| Provider        | Success | Median | p90    |
-| --------------- | ------- | ------ | ------ |
-| ScrapeUnblocker | 92.1%   | 3.6 s  | 16.1 s |
-| Zyte API        | 80.0%   | 21.5 s | 59.7 s |
-| Bright Data     | 72.7%   | 7.5 s  | 60.5 s |
-| Nimble          | 71.9%   | 25.2 s | 65.1 s |
+| Provider | Success | Median | p90 |
+|---|---|---|---|
+| ScrapeUnblocker | 92.1% | 3.6 s | 16.1 s |
+| Zyte API | 80.0% | 21.5 s | 59.7 s |
+| Bright Data | 72.7% | 7.5 s | 60.5 s |
+| Nimble | 71.9% | 25.2 s | 65.1 s |
 
 Success is the share of pages a provider returned for real. Median and p90 count successful calls only.
+<!-- latest-run:end -->
 
 ## Disclosure
 
@@ -83,12 +85,14 @@ uv run osb run lists/public-urls.txt --out results/<today>
 uv run osb publish results/<today>      # results/public/<date>/: run.json, calls.jsonl, report.md
 ```
 
-`osb publish` scores the run with the current content check and copies it without the response bodies. A published
-run is never overwritten. Nothing else under `results/` can be committed.
+`osb publish` scores the run with the current content check and copies it without the response bodies; its report
+shows the change since the run before. It also rebuilds [`results/public/history.csv`](results/public/history.csv)
+(one row per provider per run) and the latest run at the top of this README; `osb history` does only that. A
+published run is never overwritten. Nothing else under `results/` can be committed.
 
 ## Roadmap
 
-- A run every week, with history across weeks.
+- A run every week.
 - More pay-as-you-go providers.
 - A rotation rule announced in advance: sites every provider passes give way to harder ones.
 - Cost per 1,000 successful pages.
