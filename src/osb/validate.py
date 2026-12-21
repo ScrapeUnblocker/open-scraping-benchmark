@@ -42,6 +42,7 @@ BLOCK_TEXTS = (
     "access blocked your access to",
     "is blocked your access to",
     "toegang geblokkeerd je toegang tot",
+    "accès bloqué votre accès à",
 )
 TEXT_SCAN_CHARS = 20_000
 LOGIN_TITLES = ("log in", "login", "sign in", "sign-in")

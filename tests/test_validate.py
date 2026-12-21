@@ -39,6 +39,11 @@ def test_the_ip_and_dutch_variants_of_that_block_page_are_blocked() -> None:
     assert judge(LISTING, 200, page("bol", dutch))[0] is Verdict.BLOCKED
 
 
+def test_the_french_variant_of_that_block_page_is_blocked() -> None:
+    french = "<h1>Accès bloqué</h1><p>Votre accès à bol a été bloqué. Voici quelques causes possibles. 123456</p>"
+    assert judge(LISTING, 200, page("bol", french))[0] is Verdict.BLOCKED
+
+
 def test_small_body_is_blocked() -> None:
     assert judge(LISTING, 200, b"<title>Mug</title>123456")[0] is Verdict.BLOCKED
 
