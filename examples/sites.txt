@@ -1,5 +1,0 @@
-# Example sites file for `osb urls`: one site per line, optionally followed by words for `--search`.
-www.homedepot.com
-www.adidas.com
-www.etsy.com
-suchen.mobile.de inurl:details

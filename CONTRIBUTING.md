@@ -41,7 +41,7 @@ for a query. It is used only by `osb urls --search` to find a site's pages, neve
 
 ## URL files and the content check
 
-A run takes any URL file (see `examples/urls.txt`). If the content check misjudges real pages of a site, or
+A run takes any URL file (format: [docs/method.md](docs/method.md#the-url-file)). If the content check misjudges real pages of a site, or
 `osb urls` picks pages that are not item pages, open an issue with example URLs and, if you can, the run and call.
 
 ## If you work for a provider
@@ -53,4 +53,4 @@ provider's domain.
 ## Pull requests
 
 Keep them small and focused. Describe what changed and how you checked it; for an adapter change, include a short
-run (`uv run osb run examples/urls.txt --providers <name> --per-domain 2`) and its report.
+run (`uv run osb run lists/public-urls.txt --providers <name> --per-domain 1`) and its report.

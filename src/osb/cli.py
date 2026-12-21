@@ -55,7 +55,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     urls.add_argument("--seed", default=today(), help="which pages to pick (default: today)")
 
     run = commands.add_parser("run", help="run the benchmark on a URL file, or continue a stopped run")
-    run.add_argument("url_file", type=Path, help="one URL per line, see README.md")
+    run.add_argument("url_file", type=Path, help="one URL per line, see docs/method.md")
     run.add_argument("--providers", help="comma-separated provider names (default: every provider with keys)")
     run.add_argument("--only", help="comma-separated sites from the file (default: all)")
     run.add_argument("--per-domain", type=int, help="pages per site, sampled from the file (default: all)")

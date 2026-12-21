@@ -9,7 +9,7 @@
 #   or under the rotation rule once README.md has one; the commit that makes a change says why.
 #
 # A run sends each provider 10 pages per site, so a site gets a few dozen requests in total.
-# One site per line; words after the domain are used only by `osb urls --search` (see README.md).
+# One site per line; words after the domain are used only by `osb urls --search` (see docs/method.md).
 
 # Retail, US
 www.amazon.com inurl:/dp/
