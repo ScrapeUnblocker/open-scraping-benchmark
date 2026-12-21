@@ -90,8 +90,13 @@ Published runs use the public site list, with pages picked fresh before each run
 ```bash
 uv run osb urls lists/public-sites.txt --out lists/public-urls.txt --search scrapeunblocker --via scrapeunblocker
 uv run osb run lists/public-urls.txt --out results/<today>
+uv run osb check results/<today>        # exit 1 and the reasons if the run should be looked at first
 uv run osb publish results/<today>
 ```
+
+`osb check` holds a run back when a provider did not make every call (for example it ran out of credit), when
+half or more of a provider's calls are its own errors, when a provider's success rate fell by 15 p.p. or more since
+the last published run or the provider is missing from it, or when no provider got any page of a site.
 
 `osb publish` scores the run with the current content check and copies it to `results/public/<date>/` without the
 response bodies (they are other sites' pages): `run.json`, `calls.jsonl` with every call's verdict, and `report.md`

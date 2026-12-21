@@ -1,4 +1,4 @@
-"""osb providers | urls | run | report | publish | history: see README.md "Try it on your sites" and docs/method.md."""
+"""osb providers | urls | run | report | check | publish | history: see README.md and docs/method.md."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from dotenv import find_dotenv, load_dotenv
 
+from osb.check import problems
 from osb.history import refresh
 from osb.providers import PROVIDERS, Provider, get_provider, missing_keys, readiness
 from osb.report import Call, load_calls, publish, render, seconds, summarize_run
@@ -76,6 +77,10 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     publish_cmd = commands.add_parser("publish", help="copy a run, re-scored and without bodies, to results/public")
     publish_cmd.add_argument("run_dir", type=Path)
     publish_cmd.add_argument("--out", type=Path, help="published run directory (default: results/public/<run date>)")
+
+    check = commands.add_parser("check", help="what to look at before publishing a run; exit 1 if anything")
+    check.add_argument("run_dir", type=Path)
+    check.add_argument("--public", type=Path, default=Path("results") / "public", help="published runs directory")
 
     history = commands.add_parser("history", help="rebuild history.csv and README.md's latest run from published runs")
     history.add_argument("--public", type=Path, default=Path("results") / "public", help="published runs directory")
@@ -202,6 +207,17 @@ def publish_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_command(args: argparse.Namespace) -> int:
+    found = problems(args.run_dir, args.public)
+    for problem in found:
+        logger.warning("Check: %s", problem)
+    if found:
+        logger.warning("Check failed: %d to look at before publishing %s", len(found), args.run_dir)
+        return 1
+    logger.info("Check passed: %s can be published", args.run_dir)
+    return 0
+
+
 def history_command(args: argparse.Namespace) -> int:
     public: Path = args.public
     refresh(public, readme_here())
@@ -227,6 +243,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return publish_command(args)
     if args.command == "history":
         return history_command(args)
+    if args.command == "check":
+        return check_command(args)
     return report_command(args)
 
 
