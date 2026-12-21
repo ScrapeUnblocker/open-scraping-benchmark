@@ -1,4 +1,4 @@
-"""osb providers | urls | run | report | publish | history: see README.md "Usage"."""
+"""osb providers | urls | run | report | publish | history: see README.md "Try it on your sites" and docs/method.md."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     run.add_argument("--out", type=Path, help="run directory (default: results/<seed>)")
     run.add_argument("--dry-run", action="store_true", help="show what would be sent, send nothing")
 
-    report = commands.add_parser("report", help="score a run directory and write its report.md")
+    report = commands.add_parser("report", help="score a run again from its saved responses and rewrite report.md")
     report.add_argument("run_dir", type=Path)
 
     publish_cmd = commands.add_parser("publish", help="copy a run, re-scored and without bodies, to results/public")
@@ -131,6 +131,8 @@ def urls_command(args: argparse.Namespace) -> int:
     short = [site for site in sites if len(site.urls) < args.per_domain]
     for site in short:
         logger.warning("%s: only %d of %d pages (%s)", site.domain, len(site.urls), args.per_domain, site.source)
+    if via is None and any(not site.urls for site in sites):
+        logger.warning("Sites with no pages may refuse direct requests: run again with --via <provider with a key>")
     logger.info(
         "Wrote %d URLs to %s; %d sites short of %d",
         sum(len(s.urls) for s in sites),
@@ -154,7 +156,7 @@ def run_command(args: argparse.Namespace) -> int:
     jobs = build_jobs(providers, plan, recorded_keys(run_dir / "calls.jsonl"))
     logger.info("%d calls to send", len(jobs))
     asyncio.run(Run(run_dir, os.environ, args.concurrency).execute(jobs))
-    logger.info("Done. Score it with: osb report %s", run_dir)
+    write_report(run_dir)
     return 0
 
 
@@ -171,14 +173,18 @@ def log_totals(calls: Sequence[Call]) -> None:
         )
 
 
-def report_command(args: argparse.Namespace) -> int:
-    run_dir: Path = args.run_dir
+def write_report(run_dir: Path) -> None:
+    """Score the run from its saved bodies into report.md and log each provider's totals."""
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     calls = load_calls(run_dir)
     report = run_dir / "report.md"
     report.write_text(render(meta, calls), encoding="utf-8")
     log_totals(calls)
     logger.info("Wrote %s", report)
+
+
+def report_command(args: argparse.Namespace) -> int:
+    write_report(args.run_dir)
     return 0
 
 

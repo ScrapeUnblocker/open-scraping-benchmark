@@ -43,7 +43,7 @@ repos:
         pass_filenames: false
       - id: published-results-only
         name: only published run files under results/
-        entry: 'results/ takes only results/public/history.csv and results/public/<run>/run.json, calls.jsonl, report.md (README.md "Usage")'
+        entry: 'results/ takes only results/public/history.csv and results/public/<run>/run.json, calls.jsonl, report.md (docs/method.md "Publishing a run")'
         language: fail
         files: ^results/
         exclude: ^results/public/(history\.csv|[^/]+/(run\.json|calls\.jsonl|report\.md))$

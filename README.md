@@ -3,11 +3,21 @@
 [![CI](https://github.com/ScrapeUnblocker/open-scraping-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/ScrapeUnblocker/open-scraping-benchmark/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-How often does a web scraping API return the real page from a site behind anti-bot protection, and how fast?
-Every provider gets the same pages at the same time, and every answer is checked by its content: a `200` with a
-challenge page or the wrong page is a failure.
+Which web scraping API gets the real page from sites behind anti-bot protection, and how fast? This benchmark sends
+every provider the same pages at the same time and checks what comes back: a `200` with a challenge page or the
+wrong page counts as a failure.
 
 > **Status:** pre-release.
+
+## What you can do with it
+
+- **Compare providers:** the latest results are below, every published run is in
+  [`results/public`](results/public).
+- **Test them on your own sites** before you pay for one: bring your sites and your own keys, get the same report
+  for your pages. See [Try it on your sites](#try-it-on-your-sites).
+- **Check our numbers:** every call of a published run is in its `calls.jsonl`, and the same run can be repeated
+  with your keys.
+- **Fix or add a provider:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <!-- latest-run:start -->
 ## Latest run: 2026-12-18
@@ -24,13 +34,46 @@ challenge page or the wrong page is a failure.
 Success is the share of pages a provider returned for real. Median and p90 count successful calls only.
 <!-- latest-run:end -->
 
-## Disclosure
+## Try it on your sites
 
-This benchmark is maintained by [ScrapeUnblocker](https://www.scrapeunblocker.com), which is also one of the
-providers it measures. So everything needed to check the numbers is here: the sites and how they were chosen, the
-pages of each run, one content check for every provider, each provider's exact settings, and the result of every
-call. Response bodies are not published (they are other sites' pages), but anyone can repeat a run with their own
-keys, and providers are welcome to correct their own adapter by pull request.
+You need [uv](https://docs.astral.sh/uv/) (it installs the right Python) and an API key for each provider you want
+to test.
+
+```bash
+git clone https://github.com/ScrapeUnblocker/open-scraping-benchmark
+cd open-scraping-benchmark
+uv sync
+cp .env.example .env        # put in your keys; providers without one are skipped
+uv run osb providers        # shows which providers are ready
+```
+
+1. **List your sites**, one per line, in a file such as `my-sites.txt`:
+
+   ```text
+   www.example-shop.com
+   www.example-cars.de
+   ```
+
+2. **Find pages to test.** This takes up to 10 item pages per site (products, listings) from the site's sitemaps and
+   links. Add `--via zyte` (or another provider you have a key for) if a site refuses direct requests. If you already
+   have your URLs, skip this and put them in `my-urls.txt`, one per line.
+
+   ```bash
+   uv run osb urls my-sites.txt --out my-urls.txt
+   ```
+
+3. **Run it.** Every provider with a key gets the same pages, one request per page, so 2 sites with 10 pages each cost
+   20 requests per provider. A stopped run continues when you run the same command again.
+
+   ```bash
+   uv run osb run my-urls.txt
+   ```
+
+4. **Read `results/<today>/report.md`:** success rate, speed, and the result per site for each provider. Every
+   response is saved under `results/<today>/bodies/`, so you can open any page a provider returned.
+
+To repeat the published benchmark instead, use [`lists/public-urls.txt`](lists/public-urls.txt) as the URL file.
+How runs are published: [docs/method.md](docs/method.md#publishing-a-run).
 
 ## Providers
 
@@ -60,33 +103,13 @@ A provider that meets the rule is missing? [Open an issue](../../issues/new?temp
 
 Details: [docs/method.md](docs/method.md).
 
-## Usage
+## Disclosure
 
-Requires [uv](https://docs.astral.sh/uv/); it installs Python 3.15 for the project if needed.
-
-```bash
-git clone https://github.com/ScrapeUnblocker/open-scraping-benchmark
-cd open-scraping-benchmark
-uv sync
-cp .env.example .env                    # your own keys; providers without one are skipped
-uv run osb providers                    # which providers are ready
-uv run osb run lists/public-urls.txt --only walmart.com --per-domain 2   # a small try
-uv run osb run lists/public-urls.txt    # a full run into results/<today>/; run it again to continue
-uv run osb report results/<today>       # report.md from the saved responses
-```
-
-To publish a run:
-
-```bash
-uv run osb urls lists/public-sites.txt --out lists/public-urls.txt --search scrapeunblocker --via scrapeunblocker
-uv run osb run lists/public-urls.txt --out results/<today>
-uv run osb publish results/<today>      # results/public/<date>/: run.json, calls.jsonl, report.md
-```
-
-`osb publish` scores the run with the current content check and copies it without the response bodies; its report
-shows the change since the run before. It also rebuilds [`results/public/history.csv`](results/public/history.csv)
-(one row per provider per run) and the latest run at the top of this README; `osb history` does only that. A
-published run is never overwritten. Nothing else under `results/` can be committed.
+This benchmark is maintained by [ScrapeUnblocker](https://www.scrapeunblocker.com), which is also one of the
+providers it measures. So everything needed to check the numbers is here: the sites and how they were chosen, the
+pages of each run, one content check for every provider, each provider's exact settings, and the result of every
+call. Response bodies are not published (they are other sites' pages), but anyone can repeat a run with their own
+keys, and providers are welcome to correct their own adapter by pull request.
 
 ## Roadmap
 

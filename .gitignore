@@ -3,7 +3,7 @@
 .env.*
 !.env.example
 
-# Benchmark output: only history.csv and the three published files of each public run are tracked (README.md "Usage")
+# Benchmark output: only history.csv and the three published files of each public run are tracked (docs/method.md "Publishing a run")
 results/*
 !results/public/
 results/public/*/bodies/

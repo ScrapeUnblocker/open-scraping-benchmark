@@ -1,4 +1,4 @@
-"""The CLI reports through logging: which providers are ready, and a run's totals after scoring it."""
+"""The CLI reports through logging: which providers are ready, and a run's totals; a finished run writes its report."""
 
 import gzip
 import json
@@ -47,3 +47,19 @@ def test_report_writes_the_file_and_logs_each_providers_totals(
 
     assert (run_dir / "report.md").read_text(encoding="utf-8").startswith("# Open Scraping Benchmark run")
     assert "a: 1 of 1 OK (100.0%), median 2.0 s, p90 2.0 s" in caplog.messages
+
+
+def test_a_finished_run_writes_its_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCRAPEUNBLOCKER_API_KEY", "key")
+    (tmp_path / "urls.txt").write_text("https://shop.example/p/123456\n", encoding="utf-8")
+
+    class NoCalls:
+        def __init__(self, *args: object) -> None:
+            pass
+
+        async def execute(self, jobs: object) -> None:
+            pass
+
+    monkeypatch.setattr("osb.cli.Run", NoCalls)
+    assert main(["run", "urls.txt", "--providers", "scrapeunblocker", "--out", "out"]) == 0
+    assert (tmp_path / "out" / "report.md").read_text(encoding="utf-8").startswith("# Open Scraping Benchmark run")

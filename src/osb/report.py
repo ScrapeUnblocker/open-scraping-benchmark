@@ -55,12 +55,14 @@ def scored_rows(run_dir: Path) -> list[dict[str, Any]]:
     are not calls and are left out.
 
     A row with its saved body is judged again from it, so a corrected content check re-scores old runs. A published
-    run has no bodies; its rows keep the verdict they were published with.
+    run has no bodies; its rows keep the verdict they were published with. A run that recorded no call has no rows.
     """
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     expects = {page.url: page.expect for pages in pages_from_meta(meta).values() for page in pages}
     rows = []
-    for line in (run_dir / "calls.jsonl").read_text(encoding="utf-8").splitlines():
+    calls_file = run_dir / "calls.jsonl"
+    lines = calls_file.read_text(encoding="utf-8").splitlines() if calls_file.is_file() else []
+    for line in lines:
         row = json.loads(line)
         if row.get("account_limit"):
             continue

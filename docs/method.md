@@ -82,3 +82,19 @@ some provider did fetch counts as a failure for the others.
 ## Latency
 
 The median and p90 of successful calls only.
+
+## Publishing a run
+
+Published runs use the public site list, with pages picked fresh before each run:
+
+```bash
+uv run osb urls lists/public-sites.txt --out lists/public-urls.txt --search scrapeunblocker --via scrapeunblocker
+uv run osb run lists/public-urls.txt --out results/<today>
+uv run osb publish results/<today>
+```
+
+`osb publish` scores the run with the current content check and copies it to `results/public/<date>/` without the
+response bodies (they are other sites' pages): `run.json`, `calls.jsonl` with every call's verdict, and `report.md`
+with the change since the run before. It also rebuilds `results/public/history.csv` (one row per provider per run)
+and the latest run at the top of the README; `osb history` does only that. A published run is never overwritten,
+and nothing else under `results/` can be committed.
