@@ -32,6 +32,13 @@ def test_an_access_blocked_heading_under_a_plain_title_is_blocked() -> None:
     assert judge(LISTING, 200, page("bol", body))[0] is Verdict.BLOCKED
 
 
+def test_the_ip_and_dutch_variants_of_that_block_page_are_blocked() -> None:
+    ip = "<h1>IP address 192.0.2.1 is blocked</h1><p>Your access to bol has been temporarily blocked. 123456</p>"
+    dutch = "<h1>Toegang geblokkeerd</h1><p>Je toegang tot bol is geblokkeerd. 123456</p>"
+    assert judge(LISTING, 200, page("bol", ip))[0] is Verdict.BLOCKED
+    assert judge(LISTING, 200, page("bol", dutch))[0] is Verdict.BLOCKED
+
+
 def test_small_body_is_blocked() -> None:
     assert judge(LISTING, 200, b"<title>Mug</title>123456")[0] is Verdict.BLOCKED
 

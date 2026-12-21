@@ -40,6 +40,8 @@ BLOCK_TEXTS = (
     "press & hold to confirm you are",
     "your request has been blocked",
     "access blocked your access to",
+    "is blocked your access to",
+    "toegang geblokkeerd je toegang tot",
 )
 TEXT_SCAN_CHARS = 20_000
 LOGIN_TITLES = ("log in", "login", "sign in", "sign-in")
