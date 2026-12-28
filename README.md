@@ -20,16 +20,16 @@ wrong page counts as a failure.
 - **Fix or add a provider:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <!-- latest-run:start -->
-## Latest run: 2026-12-18
+## Latest run: 2026-12-28
 
-480 item pages on 50 sites; 14 pages gone from their site are left out. [Full report](results/public/2026-12-18/report.md) · [All runs](results/public/history.csv)
+483 item pages on 50 sites, compared with the run of 2026-12-18; 7 pages gone from their site are left out. [Full report](results/public/2026-12-28/report.md) · [All runs](results/public/history.csv)
 
-| Provider | Success | Median | p90 |
-|---|---|---|---|
-| ScrapeUnblocker | 92.1% | 3.6 s | 16.1 s |
-| Zyte API | 80.0% | 21.5 s | 59.7 s |
-| Bright Data | 72.7% | 7.5 s | 60.5 s |
-| Nimble | 71.9% | 25.2 s | 65.1 s |
+| Provider | Success | Change | Median | p90 |
+|---|---|---|---|---|
+| ScrapeUnblocker | 96.3% | +4.2 p.p. | 2.6 s | 16.9 s |
+| Bright Data | 79.9% | +7.2 p.p. | 5.2 s | 41.2 s |
+| Zyte API | 78.7% | -1.3 p.p. | 19.3 s | 42.8 s |
+| Nimble | 74.3% | +2.5 p.p. | 10.4 s | 36.9 s |
 
 Success is the share of pages a provider returned for real. Median and p90 count successful calls only.
 <!-- latest-run:end -->

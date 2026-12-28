@@ -1,0 +1,2075 @@
+{
+  "tool": "open-scraping-benchmark",
+  "version": "0.1.0",
+  "seed": "2026-12-28",
+  "started": "2026-12-28T04:12:38+00:00",
+  "timeout_seconds": 180.0,
+  "providers": {
+    "brightdata": "Web Unlocker API, POST /request, format=raw, zone from BRIGHT_DATA_ZONE",
+    "nimble": "Extract API v2, POST /v2/extract, driver=vx10-pro, render=true, formats=[html]",
+    "scrapeunblocker": "POST /getPageSource, default settings",
+    "zyte": "POST /v1/extract, browserHtml=true"
+  },
+  "pages": {
+    "amazon.com": [
+      {
+        "url": "https://www.amazon.com/mod_rewrite-friends-Manipulation-Mapping-Apache/dp/B0GYKT6ZJ6",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/Prime-Visa/dp/BT00LN946S",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/Motif-Index-Italian-Novella-Prose-Rotunda/dp/0838316530",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/UGREEN-DisplayPort-Thunderbolt-Braided-Compatible/dp/B0CLH5NTDM",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/Cable-Matters-2-Pack-Unidirectional-DisplayPort/dp/B00K2E4QJK",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/Emotional-Intelligence-2-0-Travis-Bradberry/dp/0974320625",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/Organizer-Adjustable-Thickened-Bathroom-Organization/dp/B0H2W1WHM2",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/DisplayPort-Adapter-Converter-Gold-Plated-Compatible/dp/B017Q8ZVWK",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/RyzzRooa-HDMI-Adapter-Monitor-5-Pack/dp/B0F21G65TG",
+        "expect": null
+      },
+      {
+        "url": "https://www.amazon.com/Display-HDMI-Cable-Adapter-Female/dp/B0BVQKFGV7",
+        "expect": null
+      }
+    ],
+    "walmart.com": [
+      {
+        "url": "https://www.walmart.com/ip/3-Ring-Zipper-Binder-with-Shoulder-Strap-Waterproof-Trapper-Keeper-1-5-Inch-D-Ring-500-Sheets-Capacity-Fruit-and-Leaves/17331358672",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Then-I-Just-Snapped-Sweatshirt-Funny-Gingerbread-Man-Sarcastic-Christmas-Funny-Holiday-Cookie-Crew-Xmas-Humor-Outfit/21484008381",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Otter-Shark-Photographer-Funny-Animal-Meme-T-Shirt-Unisex-Tee/21870903009",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/XIAOCHA-Women-s-Ghost-Bow-Pumpkin-Pajama-Set-Cute-Long-Sleeve-Spider-Web-Moon-Soft-Sleepwear/21027802461",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Teenage-Mutant-Ninja-Turtles-Bad-Guys-Rule-Men-s-Short-Sleeve-Graphic-T-Shirt/1538423143",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Will-Bradley-18x14-Black-Modern-Framed-Museum-Art-Print-Titled-Victor-Bicycles-Overman-Wheel-Co-1896/1859140155",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Round-Area-Rug-4ft-Fall-Thanksgiving-Pumpkin-Maple-Leaf-Non-Slip-Non-Shedding-Floor-Mat-Orange-Autumn-Harvest-Washable-Sturdy-Carpet-Living-Room-Bedr/20900765668",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Uxcell-5-Pack-Garden-Hose-Adapter-10mm-x-G1-2-Male-Threaded-Garden-Hose-End-Connector-Fittings-for-Outdoor-Watering-Irrigation-White/20145417340",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Yarn-dyed-Linen-Round-Tablecloth-70inches-For-Dinners-Parties-Easter-Camping-Thanksgiving-hine-Washable-6-8-Seats-70-round-Sgr/21403012662",
+        "expect": null
+      },
+      {
+        "url": "https://www.walmart.com/ip/Virmaxy-Cute-Heartbeat-Line-Graphic-Crewneck-Sweatshirt-for-Ages-2-to-12-Long-Sleeve-Fleece-Pullover-Casual-Valentine-Holiday-Spring-Top/21847302158",
+        "expect": null
+      }
+    ],
+    "target.com": [
+      {
+        "url": "https://www.target.com/p/quorum-lighting-half-cylinder-1-light-wall-light-in-studio-white-aged-brass/-/A-1005614326",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/unique-bargains-smooth-surface-diy-craft-activity-kits-quilling-paper-strips-120-pcs-0-4-orange/-/A-1004675157",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/girls-disney-mickey-mouse-fitted-short-sleeve-graphic-t-shirt/-/A-1000329449",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/gs2-games-project-nightmares-case-36-henrietta-kedward-for-playstation-5/-/A-1006417266",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/gdfstudio-cordoba-modern-6-drawer-wood-dresser-with-smooth-slides/-/A-1007441064",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/the-hunger-crushing-combo-method-by-abbey-sharp-hardcover/-/A-1004245527",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/vena-for-apple-airpods-pro-3-case-cover-silicone-floral-protective-cover-compatible-with-magsafe-airpods-pro-gen-3-3rd-generation-pink/-/A-1007459491",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/aetrex-xspress-runner-2-women-black-10/-/A-1001386816",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/men-s-peanuts-love-having-dog-short-sleeve-graphic-t-shirt/-/A-1008475025",
+        "expect": null
+      },
+      {
+        "url": "https://www.target.com/p/blue-sky-outdoor-living-36-round-fire-ring-elk-2-75mm/-/A-1003822439",
+        "expect": null
+      }
+    ],
+    "bestbuy.com": [
+      {
+        "url": "https://www.bestbuy.com/site/dynex-100-pack-16x-dvd-r-disc-spindle/7124934.p?skuId=7124934",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/lg-3-6-cu-ft-9-cycle-washer-and-6-cycle-dryer-combo-white/9945183.p?skuId=9945183",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/bose-quietcomfort-15-acoustic-noise-cancelling-headphones/9450578.p?skuId=9450578",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/dynex-2-port-usb-2-0-pcmcia-notebook-card/6307427.p?skuId=6307427",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/dynex-6-serial-modem-cable/7002986.p?skuId=7002986",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/power-a-nintendo-3ds-elite-transporter/2690382.p?skuId=2690382",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/action-sport-drives-qs-killer-waves-16gb-usb-2-0-flash-drive/6576675.p?skuId=6576675",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/belkin-n300-dual-band-wireless-range-extender/5471046.p?skuId=5471046",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/misc/7395004.p?skuId=7395004",
+        "expect": null
+      },
+      {
+        "url": "https://www.bestbuy.com/site/spider-man-homecoming-est/6130390.p?skuId=6130390",
+        "expect": null
+      }
+    ],
+    "homedepot.com": [
+      {
+        "url": "https://www.homedepot.com/p/AIOPOP-HOME-15-in-x-84-in-Two-Panel-American-Walnut-Thermofoil-Sliding-Door-with-Hardware-Kit-CR06Y38AW8415A/700597969",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/ZJVAIVE-8-Light-Black-Wood-Grain-Candle-Style-Wagon-Wheel-Chandelier-Farmhouse-Round-Pendant-Light-Fixture-with-Glass-Shade-ZJ-D7021-8-BIWG/341239241",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/Rhody-Rug-Greenwich-Seaweed-Multi-4-ft-x-6-ft-Oval-Indoor-Braided-Area-Rug-GR67R048X072/312298363",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/Cooks-Standard-3-Quart-Hard-Anodized-Ceramic-Nonstick-Saucepan-with-Glass-Lid-02755/328906538",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/BEHR-ULTRA-1-gal-770F-6-Evening-Hush-Satin-Enamel-Exterior-Paint-Primer-985301/204952411",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/Large-Foldable-72-x-48-in-Felt-Bulletin-Board-Alternative-with-36-Pushpins-Self-Adhesive-Vision-Board-Light-Khaki-PH00559B192/337301855",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/JELD-WEN-34-in-x-80-in-Flush-Primed-Steel-Prehung-Right-Hand-Inswing-Front-Door-H57970/202579461",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/Ekena-Millwork-33-in-x-23-in-Rectangular-Primed-Smooth-Western-Red-Cedar-Wood-Built-in-Screen-Gable-Louver-Vent-GVWVE28X1802SDPWR/311683257",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/AKSCYZM-24-in-x-36-in-Christmas-Themed-Get-Naked-Plush-Microfiber-Bath-Rug-Absorbent-Non-Slip-Washable-Mat-59C10505/700576073",
+        "expect": null
+      },
+      {
+        "url": "https://www.homedepot.com/p/Blue-Clouds-Unframed-Canvas-Art-Print-36-in-x-24-in-PD8Q7HMRDY/341295828",
+        "expect": null
+      }
+    ],
+    "lowes.com": [
+      {
+        "url": "https://www.lowes.com/pd/Frigidaire-27-8-Cu-Ft-French-Door-Refrigerator/5013049899",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/Kobalt-5-Pack-Assorted-Plier-Set/50029422",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/WRIGHT-PRODUCTS-3-5-in-Keyed-White-Screen-Door-and-Storm-Door-Push-Button-Latch/1002543672",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/Top-Choice-Blondewood-3-4-in-Whitewood-Plywood-Application-as-4-x-8/50121139",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/Whirlpool-3-5-cu-ft-High-Efficiency-Top-Load-Washer-White-While-Supplies-Last/1000064061",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/Masonite/5004883415",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/Frigidaire-25-6-cu-ft-Side-by-Side-Refrigerator-with-Ice-Maker-Easycare-Stainless-Steel-ENERGY-STAR/5013537917",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/PORTER-CABLE-8-Amp-12-Speed-Floor-Drill-Press/1000132463",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/WRIGHT-PRODUCTS-3-9375-in-Mortise-Style-Sliding-Patio-Door-Handle/50114565",
+        "expect": null
+      },
+      {
+        "url": "https://www.lowes.com/pd/Gardner-Bender-16-oz-Duct-Seal/4595233",
+        "expect": null
+      }
+    ],
+    "costco.com": [
+      {
+        "url": "https://www.costco.com/p/-/thomasville-tisdale-modular-sectional-6-piece-dark-gray-with-storage-ottoman/4000242671",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/Kirkland-Signature-Leather-Golf-Glove-4-pack-with-Ball-Marker/100480253",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/red-and-white-tulips-arrangement/4201055957",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/lg-26-cu-ft-smart-counter-depth-max-french-door-refrigerator/4000103974",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/parisian-palette-bouquet/100471211",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/samsung-23-cu-ft-counter-depth-4-door-french-door-refrigerator-with-beverage-center-stainless-steel/4000050930",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/24-stem-hydrangeas/100482621",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/True-Beauty-Floral-Arrangement/1059901",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/midea-187-cu-ft-bottom-mount-freezer-refrigerator/4000050834",
+        "expect": null
+      },
+      {
+        "url": "https://www.costco.com/p/-/jingle-blooms-arrangement/4201056309",
+        "expect": null
+      }
+    ],
+    "wayfair.com": [
+      {
+        "url": "https://www.wayfair.com/bed-bath/pdp/tache-home-fashion-quilt-set-w002096294.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/kitchen-tabletop/pdp/winston-porter-yusra-holly-scroll-laser-cut-tablecloth-w111015060.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/home-improvement/pdp/orac-decor-4-34-in-x-2-34-in-x-78-34-in-primed-white-high-density-polyurethane-crown-moulding-dftw1062.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/home-improvement/pdp/wakeman-portable-2-in-1-led-camping-lantern-with-fan-weather-resistant-18-led-light-wkem1063.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/home-improvement/pdp/wonderland-america-22-inch-wall-mounted-shower-arm-chrome-with-flange-wnda1402.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/decor-pillows/pdp/idea4wall-window-view-tropical-island-beach-paradise-vacation-nature-landscape-on-canvas-print-sfta7740.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/home-improvement/pdp/ekena-millwork-tomango-4h-x-96w-x-38d-pierced-moulding-ekml1650.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/furniture/pdp/flexsteel-sylvie-rectangular-coffee-table-xtya1753.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/decor-pillows/pdp/york-wallcoverings-french-dressing-33-x-205-floral-and-botanical-distressed-wallpaper-roll-whw1147.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.wayfair.com/bed-bath/pdp/lush-decor-belle-microfiber-traditional-comforter-set-w005162731.html",
+        "expect": null
+      }
+    ],
+    "newegg.com": [
+      {
+        "url": "https://www.newegg.com/synology-ds225-2-bay-2gb-ddr4-intel-celeron-j4125-processor-diskless-system/p/N82E16822108853",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/seagate-ironwolf-st4000vn006-4tb-hard-drive-for-nas-systems-5400-rpm/p/N82E16822185030",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/corsair-vengeance-32gb-2-x-16gb-ddr5-6000-pc5-48000-cas-latency-cl38-desktop-memory-gray/p/N82E16820982348",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/synology-hat3300-plus-series-hat3300-4t-4tb-for-nas-systems-5400-rpm/p/N82E16822108832",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/gigabyte-b550m-gaming-x-wifi6-micro-atx-motherboard-amd-b550-am4/p/N82E16813145586",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/acer-america-predator-helios-neo-16-ai-16-0-geforce-rtx-5080-laptop-gpu-intel-core-ultra-9-290hx-plus-wqxga-16gb-memory-1tb-nvme-ssd/p/N82E16834360451",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/corsair-vengeance-lpx-16gb-ddr4-3200-cas-latency-cl16-desktop-memory-black/p/N82E16820236540",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/gigabyte-x870-aorus-elite-wifi7-atx-motherboard-amd-x870-am5/p/N82E16813145519",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/gigabyte-b860m-eagle-plus-wifi6e-micro-atx-motherboard-intel-b860-lga-1851/p/N82E16813145560",
+        "expect": null
+      },
+      {
+        "url": "https://www.newegg.com/acer-aspire-go-15-ai-ready-laptop-intel-core-i9-13900h-16gb-512gb-ssd-win11home-nx-jsdaa-001/p/N82E16834360412",
+        "expect": null
+      }
+    ],
+    "zalando.de": [
+      {
+        "url": "https://en.zalando.de/zara-cardigan-grey-zir0262lg-001.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/jack-and-jones-polo-shirt-apfelgruen-ja222p0cg-m15.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/philipp-plein-the-spectre-lady-watch-white-pp251m00b-a11.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/rip-curl-top-bone-ri722o099-j11.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/burlington-king-socks-kitt-mouline-bu482f06a-b12.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/call-it-spring-handbag-bordeaux-zir03ufky-001.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/revlon-professional-masque-reparation-intense-restart-bond-repair-hair-mask-res34h00c-s11.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/lauren-ralph-lauren-tote-bag-olive-zir034y9o-001.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/napapijri-long-sleeved-top-white-na622o0cu-a12.html",
+        "expect": null
+      },
+      {
+        "url": "https://en.zalando.de/the-north-face-cowboybiker-ankle-boot-almond-butter-tnf-black-th312k006-b11.html",
+        "expect": null
+      }
+    ],
+    "otto.de": [
+      {
+        "url": "https://www.otto.de/p/jvmoebel-bueromoebel-set-design-buero-set-modern-schreibtisch-sideboard-arbeitsplatz-2-tlg-made-in-europa-S0EJM0DL/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/xlmoebel-bueromoebel-set-schreibtisch-set-mit-chefsessel-im-barock-rokoko-stil-made-in-europa-S0YGG0DA/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/xlmoebel-bueromoebel-set-klassisches-bueromoebel-set-in-holzoptik-mit-komfortablem-sessel-2tlg-set-schreibtischplussessel-hergestellt-in-europa-S0DCP0CS/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/xlmoebel-bueromoebel-set-elegantes-braunes-buero-set-mit-schreibtisch-und-couchtisch-made-in-europa-S05K104F/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/xlmoebel-bueromoebel-set-eckbuerotisch-aus-holz-in-grau-mit-geraeumigem-arbeitstisch-buero-set-3tlg-eckbuerotisch-plus-couchtisch-plus-schrank-hergestellt-in-europa-S0CCP0C3/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/jvmoebel-bueromoebel-set-eleganter-eckschreibtisch-aus-holz-in-braun-mit-praktischem-stauraum-3-tlg-1x-buerotisch-plus-1x-couchtisch-plus-1x-schrank-ohne-sessel-made-in-europa-S0RFF0ZX/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/jvmoebel-bueromoebel-set-anthrazit-buero-set-mit-schreibtisch-sideboard-und-couchtisch-bd-3-tlg-S0OLI0VC/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/faizee-home-bueromoebel-set-parisot-start-up-22-bueromoebel-set-mit-2-regalen-S09KI0ND/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/jvmoebel-bueromoebel-set-elegantes-graues-bueroeinrichtungs-set-aus-hochwertigem-holz-4-tlg-schreibtisch-couchtisch-kommode-konsolentisch-made-in-europa-S0RFF0YZ/",
+        "expect": null
+      },
+      {
+        "url": "https://www.otto.de/p/xlmoebel-bueromoebel-set-eckschreibtisch-und-aktenschrank-in-dunkelbraun-von-xlmoebel-made-in-europa-S0AGD0WS/",
+        "expect": null
+      }
+    ],
+    "allegro.pl": [
+      {
+        "url": "https://allegro.pl/oferta/orin-aquadra-1000-uv-filtr-zewnetrzny-18544374536",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/uchwyt-rurowy-url-32l20-8472203309",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/echinodorus-osiris-koszyk-holandia-5-5-cm-12796971307",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/uchwyt-rurowy-url-32h30-18401854510",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/uchwyt-rurowy-url-32h10-9201436027",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/sinkor-optima-75-cm-75-w-z-wifi-led-control-15363579350",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/invital-daynight-led-8-4w-38cm-11106028609",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/sinkor-led-wrb-60-oswietlenie-akwarium-60cm-20w-10248164181",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/bucephalandra-mini-red-11132210155",
+        "expect": null
+      },
+      {
+        "url": "https://allegro.pl/oferta/termos-obiadowy-ze-stali-nierdzewnej-pojemnik-termiczny-na-zywnosc-48-h-17837266570",
+        "expect": null
+      }
+    ],
+    "argos.co.uk": [
+      {
+        "url": "https://www.argos.co.uk/product/2254696",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/7837070",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/4168508",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/4654311",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/8294825",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/3441453",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/3639894",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/7677113",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/5028290",
+        "expect": null
+      },
+      {
+        "url": "https://www.argos.co.uk/product/7788954",
+        "expect": null
+      }
+    ],
+    "currys.co.uk": [
+      {
+        "url": "https://www.currys.co.uk/products/rio-go-smooth-wax-heater-white-10286670.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/bosch-unlimited-9-bcs932ggb-dual-battery-cordless-vacuum-cleaner-graphite-10308547.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/playermaker-2.0-ai-wearable-performance-tracker-10294893.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/properav-ultra-slim-fixed-2343-tv-bracket-10271460.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/paladone-minecraft-diamond-sword-light-10286808.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/global-gizmos-55979-table-top-air-hockey-10265449.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/ttap-ttd101m2-dual-tilt-and-swivel-monitor-mount-black-10210877.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/ice-watch-ice-smart-3.0-smart-watch-rose-gold-metal-strap-20-mm-10309144.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/apple-magsafe-2-45-w-refurbished-power-adapter-white-excellent-condition-10298046.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.currys.co.uk/products/moza-r5-pro-racing-simulator-bundle-r5-pro-wheelbase-es-lite-steering-wheel-srp-lite2-pedals-table-clamp-10310525.html",
+        "expect": null
+      }
+    ],
+    "mediamarkt.de": [
+      {
+        "url": "https://www.mediamarkt.de/de/product/_onevan-8-mit-2x-akkus-4x-sagekette-akku-kettensage-170716782.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_samsung-g70f-686-cm-27-3840-x-2160-pixel-4k-27-zoll-hdr-4k-monitor-1-ms-reaktionszeit-180-hz-166861981.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_delonghi-ecam-21-116-b-magnifica-s-1753178.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_der-baader-meinhof-komplex-action-blu-ray-9823777.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_terra-null-27-zoll-wqhd-flachbildschirm-5-ms-reaktionszeit-186706915.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_tp-link-td-w8961n-wi-fi-router-300-mbits-156370454.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_braun-is-5043-carestyle-5-2039449.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_terra-3030256-238-zoll-full-hd-computerbildschirm-5-ms-reaktionszeit-186706987.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_fa-088-157881126.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.mediamarkt.de/de/product/_bytelike-274cm-klappbar-rollbar-stahl-stk-tischtennisplatte-grun-169142057.html",
+        "expect": null
+      }
+    ],
+    "bol.com": [
+      {
+        "url": "https://www.bol.com/nl/nl/p/normann-heren-pyjama-shorty-met-korte-mouwen-in-nobel-streepdesign-ook-in-overmaten/9300000276984293/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/gelukkige-verjaardag-31-jaar-mok-elegante-bloemendecoratie-perfect-cadeau-voor-31ste-verjaardag/9300000239334647/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/bergeon-30523-1-di-1-15-perspons-veerbelaste-punt-o-1-15-mm-voor-het-vlak-persen-van-gat-en-sluitstenen-geschikt-voor-het-bergeon-juweelzetgereedschap-4423411/9300000244943120/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/muurcirkel-pvc-rond-schilderij-met-bloemen-madeliefje-decoratie-woonkamer-impressionisme-wanddecoratie-slaapkamer-accessoires-landelijk-40x40-cm/9300000411114174/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/briefe-von-moritz-hauptmann-kantor-und-musikdirektor-an-der-thomasschule-zu-leipzig/9200000028339574/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/hendi-lavastenen-gasbarbecue-professionele-lavastenen-barbecue-en-grill-lavasteentjes-fijn-3kg/9200000040225992/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/het-is-een-thiago-ding-t-shirt-heren-verjaardag-shirt-jarig-gepersonaliseerd-vaderdag/9300000256732873/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/sul-reggimento-dei-pubblici-teatri/9200000016941390/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/canvas-schilderij-met-baklijst-xxl-140x90-cm-vrouw-goud-natuur-portret-modern-muurdecoratie-woonkamer-slaapkamer-decoratie-kamer-accessoires-schilderijen-op-canvas-met-lijst-groot/9300000440675190/",
+        "expect": null
+      },
+      {
+        "url": "https://www.bol.com/nl/nl/p/laptop-sticker-12-3-inch-marmer-zwart-goud-patroon/9300000134767107/",
+        "expect": null
+      }
+    ],
+    "cdiscount.com": [
+      {
+        "url": "https://www.cdiscount.com/informatique/achat-pc-ordinateur/forgeon-reactor-850w/f-1070853-aabjh63910.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/pret-a-porter/bebe-puericulture/lit-bebe-evolutif-avec-tiroir/f-11317381402-aaamb27630.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/au-quotidien/hygiene-soin-beaute/bandeau-tricote-en-crochet-elastique-pour-filles/f-127020901-auc6296056016131.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/jardin/outillage-de-jardin/motobineuse-sans-fil-21v/f-1632607-aadac64913.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/arts-loisirs/papeterie-fournitures-scolaires/carnet-de-mots-de-passe--/f-161030709-aacxl73891.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/maison/rangement/tempsa-creatif-osier-boite-de-rangement-organiseur/f-117992103-tem6938718497871.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/electromenager/lave-vaisselle/fagor-lave-vaisselle-45cm-6/f-11025-aaawc66781.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/auto/car-audio-video/gearelec-autoradio-portable-10-pouces-avec-carplay/f-1332101-gea1688196526461.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/informatique/materiel-reseau-wifi-internet-bluetooth/cisco-1861e-routeur-commutateur-8-ports-p/f-10715121304-cis0882658411427.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.cdiscount.com/maison/meubles-mobilier/90-200cm-lits-superposes-lits-pour-enfants/f-11760020203-auc1712565090058.html",
+        "expect": null
+      }
+    ],
+    "idealo.de": [
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/6719907_-iphone-11-pro-apple.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/213321378_-aquaglide-original-1000ml-joydivision.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/211384014_-replay-nischentuer-2-schiebetueren-klarglas-180cm-h185-idralite.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/3262130_-swingo-350-b-taski.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/209565560_-oltjon-freizeithose-regular-fit-in-jeansoptik-indicode.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/202318527_-tour-pro-2-black-jbl-audio.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/207671730_-airpods-pro-3-apple.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/205569450_-galaxy-s25-samsung.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/211539968_-multiflood-ip-wash-rgbw-8x10w-4er-set-mit-case-20001000-eurolite.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/4529884_-pd-m520-schwarz-shimano.html",
+        "expect": null
+      }
+    ],
+    "mercadolibre.com.mx": [
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-3338576445-altavoz-de-conduccion-osea-con-sonido-estereo-inalambrico-_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-3367946449-mini-altavoz-de-graves-de-conduccion-osea-magnetica--_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-5762442710-altavoz-portatil-magnetic-knob-bt-de-alto-rendimiento-para-a-_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-5335817062-altavoz-humbird-de-conduccion-osea-blanco-duramobi-smart-bt-_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-6193663424-jrg-el-altavoz-portatil-2x-convierte-cualquier-cosa-en-una-_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-6633074626-colgante-colgante-profesional-osd-audio-nero-arc-de-8-pulgad-_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-1955076121-bocina-de-conduccion-inossa-convierte-cualquier-superficie-_JM",
+        "expect": null
+      },
+      {
+        "url": "https://articulo.mercadolibre.com.mx/MLM-3737809907-amplificador-de-bateria-proteccion-de-orificio-de-rojo-_JM",
+        "expect": null
+      }
+    ],
+    "magazineluiza.com.br": [
+      {
+        "url": "https://www.magazineluiza.com.br/eixo-jf-do-tambor-plat-p-forragem-jf-2113157/p/hge9d37b0g/ep/aclq/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/parafuso-frances-5-16-x-1-unc-zincado-incomagri-min-p-incomagri-2012072/p/afg2f605fj/fs/prfs/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/tampa-mn-500-p-incomagri-incomagri-9050061/p/ebj965bk2e/pi/lpin/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/rack-c-painel-p-tv-ate-65-e-pes-retro-florida-multimoveis-duna-natural/p/kfk4535kjj/mo/rkcp/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/mancal-p-rolamento-fl-208-fl208-marca/p/gjd8k842b2/au/mncl/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/mancal-p-rolamento-t210-marca/p/hf02ec6ffd/au/mncl/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/chicote-bateria-grazmec-caixa-p-reta-c-ade-grazmec-3151008/p/bbhb6chf5c/pi/guin/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/mancal-p-rolamento-fl-206-fl206-marca/p/bd1g678g30/au/mncl/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/porca-p-mang-3-4-c-orelha-jacto-403014/p/ed522feg82/au/pmau/",
+        "expect": null
+      },
+      {
+        "url": "https://www.magazineluiza.com.br/flange-slfl-p-rolamento-g1012krrb-jacto-516625/p/ecak949d9a/au/pmau/",
+        "expect": null
+      }
+    ],
+    "flipkart.com": [
+      {
+        "url": "https://www.flipkart.com/hi/snob-back-cover-realme-narzo-20-pro/p/itm0003ec7550477",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/miss-chief-boys-graphic-print-casual-multicolor-shirt/p/itmdaefdfa0bdcc0",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/new-perspectives-neuroscience/p/itm000908ad42d1d",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/snob-back-cover-samsung-galaxy-f42-5g/p/itm00069f292f639",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/supercool-back-cover-realme-c20/p/itm0008961e72990",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/max-girls-printed-pure-cotton-t-shirt/p/itm0002a0c729341",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/amba-international-polyester-double-flat-100-tc-checkered-bedsheet/p/itmab85bfcc9ef3d",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/arcent-back-cover-lenovo-z6-pro-pro-case/p/itm0009f2e0a32c2",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/sbains-jade-plant-sapling/p/itm09023e036fa77",
+        "expect": null
+      },
+      {
+        "url": "https://www.flipkart.com/hi/bee-positive-plastic-grow-plant-container-set/p/itmd657a3fd66171",
+        "expect": null
+      }
+    ],
+    "rakuten.co.jp": [
+      {
+        "url": "https://item.rakuten.co.jp/devirockstore/1ubt20429/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/dupwebshop/0032524/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/goodsmilestore/73018/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/alpen/4920990001/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/flyingtigercopenhagen/3033658/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/tansu/15210071/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/maybelline/404947/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/sundrug/4987037862015/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/kiraku2017/b02/",
+        "expect": null
+      },
+      {
+        "url": "https://item.rakuten.co.jp/hisamatsu/2009hakata/",
+        "expect": null
+      }
+    ],
+    "aliexpress.com": [
+      {
+        "url": "https://www.aliexpress.com/item/1005001319681638.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/10000131593687.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/10000259728631.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001324774558.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001369520801.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001273651951.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001419432828.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001436175383.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001268130047.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.aliexpress.com/item/1005001457582668.html",
+        "expect": null
+      }
+    ],
+    "ebay.com": [
+      {
+        "url": "https://www.ebay.com/itm/233401186476",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/318266798457",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/153434176318",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/407005594449",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/335796319625",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/294304249206",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/227469118792",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/266317712003",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/287804391438",
+        "expect": null
+      },
+      {
+        "url": "https://www.ebay.com/itm/860092903939",
+        "expect": null
+      }
+    ],
+    "etsy.com": [
+      {
+        "url": "https://www.etsy.com/listing/1694628244/green-scalloped-embroidered-placemat",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/4448138858/young-wild-and-three-birthday-banner",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/4433087810/retro-2026-monthly-wall-calendar",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/4561757520/custom-engagement-ring-dish-name-initial",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/1502160534/handmade-leather-glasses-case-zippered",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/1891581678/c-drama-soy-candle-gift-for-chinese",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/1388467400/personalized-leather-bookmark-handmade",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/1761041527/adult-baptism-gift-christening",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/398821027/van-gogh-starry-night-pocket-square",
+        "expect": null
+      },
+      {
+        "url": "https://www.etsy.com/listing/1763409789/pink-scalloped-embroidered-placemat",
+        "expect": null
+      }
+    ],
+    "nike.com": [
+      {
+        "url": "https://www.nike.com/at/t/air-max-95-big-bubble-premium-herrenschuh-J12n6jp1",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/swift-flash-laufjacke-mit-durchgehendem-reissverschluss-damen-CkRiG03Y",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/british-irish-lions-heritage86-club-cap-zrbkwOIt",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/tech-weite-boucle-jacke-mit-durchgehendem-reissverschluss-herren-BI8jeD1V",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/fairway-fresh-therma-fit-oversize-golf-hoodie-herren-3Mw0B4z6",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/los-angeles-lakers-statement-edition-swingman-jordan-dri-fit-nba-shorts-fur-herren-M3YQGXk2",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/fairway-fresh-therma-fit-golf-hoodie-herren-734V3FfC",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/city-strickhandschuhe-1-paar-Z3CSjeE1",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/club-french-terry-alumni-shorts-herren-q94GPxFS",
+        "expect": null
+      },
+      {
+        "url": "https://www.nike.com/at/t/academy-fussball-sporttasche-gross-95-l-88h1qTUb",
+        "expect": null
+      }
+    ],
+    "sephora.com": [
+      {
+        "url": "https://www.sephora.com/product/rose-hydration-pore-minimizing-mist-P500012",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/glowy-super-gel-gift-set-P526353",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/daily-hydro-hydrating-shampoo-for-dry-damaged-hair-P517753",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/ashita-supreme-smoothing-conditioner-for-frizz-control-P516151",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/retinol-night-cream-no-1-P522047",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/charlotte-tilbury-magic-revival-foaming-gentle-cleanser-with-hyaluronic-acid-P510760",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/amika-supernova-moisture-shine-cream-P505788",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/mizani-true-textures-moisture-replenish-shampoo-P455849",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/y-eau-de-toilette-P500062",
+        "expect": null
+      },
+      {
+        "url": "https://www.sephora.com/product/bondi-boost-hg-miracle-hair-mask-with-rosemary-for-hair-thinning-P475064",
+        "expect": null
+      }
+    ],
+    "autoscout24.de": [
+      {
+        "url": "https://www.autoscout24.de/angebote/nissan-juke-1-6-acenta-4x2-automatik-rueckfahrkamera-pdc-klima-bt-benzin-silber-cat_ma52gr201057ge1609va3596mt4201tr853-64017b14-9716-4c08-9517-2d973dcd2dfc",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/mercedes-benz-cle-4matic-coupe-amg-line-exterieur+navi-+c-amg-line-interieur-amg-line-premium-plus-pano-dach-keyless-go-styling-autom-benzin-grau-cat_ma47gr100164ge636va680mt937tr2917-229a7264-3650-4a1e-971f-8dbc6368be79",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/suzuki-vitara-1-4-mild-hybrid-comfort-ahk-allwetter-1-hand-elektro-benzin-weiss-cat_ma68gr201402ge1457va3704mt10020tr2007-c208a5a0-edf9-4ada-803e-a5f05b209e14",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/toyota-bz4x-comfort-und-technikpaket-elektro-schwarz-cat_ma70gr201463ge1215va4048mt14450tr480873-15bdb0f8-48cc-4187-95d8-949d85fe2b2b",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/renault-symbioz-evolution-mild-hybrid-140-apple-carplay-bt-benzin-grau-cat_ma60gr201300ge1171mt18094tr3290-d4e24682-095d-4097-8814-4a75a22d8671",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/volkswagen-taigo-life-1-0-tsi-led-fernlichtassist-klimaa-benzin-grau-cat_ma74gr75946ge1310mt4998tr4916-c6cc315b-436a-4bfb-9cfe-54226ab5b4d2",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/seat-arona-1-0-tsi-style-led-full-link-shz-pdc-benzin-silber-cat_ma64gr74664ge1185va3306mt3556tr7520-a162eba8-48ab-4a4b-b248-c05ac7bde1ee",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/opel-astra-k-sports-tourer-1-4-turbo-edition-benzin-grau-cat_ma54gr1916ge225va223mt12706tr2755-6f48ff70-7769-4b2e-8f11-1535472541a8",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/mercedes-benz-e-klasse-e-500-4matic-211-283-benzin-blau-cat_ma47gr100061ge33va126mt464tr3049-4e1c2d9f-a948-4461-a1f9-bbb558472f5c",
+        "expect": null
+      },
+      {
+        "url": "https://www.autoscout24.de/angebote/volkswagen-golf-vii-lim-sound-1-hd-xenon-acc-navi-carplay-benzin-grau-cat_ma74gr100101ge7va4632mt412tr480888-a02435d3-21fc-42df-868a-95000b47fc1f",
+        "expect": null
+      }
+    ],
+    "mobile.de": [
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=60598310829984",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=444621014",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=57035530524992",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=451607348",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=459705867",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=374841003",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=50708268344480",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=44706327362400",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=56540184165632",
+        "expect": null
+      },
+      {
+        "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=460224113",
+        "expect": null
+      }
+    ],
+    "cars.com": [
+      {
+        "url": "https://www.cars.com/vehicledetail/9594bba7-c7ed-4e9e-a442-466c9a6ed4e5/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/a800c038-acc2-4100-bf71-2b32584cbe6e/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/16594677-b51a-477a-8e2c-9322736283b3/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/cb598622-4e18-4fc1-bab5-a5169cb1542f/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/c42f6c2b-6770-4941-9a48-a8e8a4fec472/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/e523f2b6-eb36-497a-aa72-9b3b2de169a5/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/e96731f5-44a2-46f0-947b-16242d6ea968/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/c5bfc338-feb3-44dc-aada-9bd4b1f76547/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/27f46d7e-c605-4992-9b0c-ca69347732cb/",
+        "expect": null
+      },
+      {
+        "url": "https://www.cars.com/vehicledetail/becbee30-d1af-46c7-a920-8a0c8ff660e7/",
+        "expect": null
+      }
+    ],
+    "autotrader.co.uk": [
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612268977406",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612238945896",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612268980924",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612268983264",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612198855158",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612278989033",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612268979423",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612268974835",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202612268982859",
+        "expect": null
+      },
+      {
+        "url": "https://www.autotrader.co.uk/car-details/202611077716073",
+        "expect": null
+      }
+    ],
+    "otomoto.pl": [
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/kia-sportage-1-6benzlimited-editionledykameranavitemp100bzwpiekna-z-niemiec-ID6IlOpb.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/citroen-c4-1-5-bluehdi-110km-salon-polska-bezwypadkowy-1-wlasciciel-aso-fv23-ID6IlICB.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/jeep-compass-bezwypadkowy-zero-rdzy-ID6IjqC6.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/volkswagen-tiguan-4x4-webasto-panorama-skora-kamera-nawigacja-exclusive-hak-dcc-ID6IjS0y.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/land-rover-discovery-sport-pl-fv23-felgi21-gwarancja2030-keyless-apple-android-1wl-bezwypadkowy-ID6Ih0sG.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/motocykle-i-quady/oferta/honda-cbr-honda-cbr1000rr-cbr1000-cbr-1000-rr-sc59-lift-fire-blade-motorex-dp-ID6IeFYN.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/land-rover-range-rover-velar-my23-2-0d-td4-204-ps-awd-r-dynamic-se-dealer-british-auto-szczecin-ID6IgnBx.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/volkswagen-t-roc-salon-pl-2-kpl-opon-kamera-navi-virtual-ele-klapa-led-gwarancja-ID6IgI1r.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/opel-corsa-climatronic-elektryka-grzane-fotele-i-kierowica-tylko-105-tkm-piekny-ID6Ilcnp.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.otomoto.pl/osobowe/oferta/audi-q2-audi-q2-lift-35-tfsi-automat-kamera-navigacja-virtual-niski-przebieg-ID6I8w3F.html",
+        "expect": null
+      }
+    ],
+    "carmax.com": [
+      {
+        "url": "https://www.carmax.com/car/28357802",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/29124294",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/70300986",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/29264610",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/28854221",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/28642028",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/70289451",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/29264535",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/29265074",
+        "expect": null
+      },
+      {
+        "url": "https://www.carmax.com/car/29230895",
+        "expect": null
+      }
+    ],
+    "zillow.com": [
+      {
+        "url": "https://www.zillow.com/homedetails/93-Schley-St-FLOOR-2-Newark-NJ-07112/458694739_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/County-Road-5224-Granby-CO-80446/457284434_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/Cedarview-Dr-E-Springfield-OH-45503/110039020_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/8383-S-536th-Ave-Tonopah-AZ-85354/456185494_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/352-Hayden-St-Sayre-PA-18840/107346428_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/13617-W-County-Road-400-N-Quincy-IN-47456/244315617_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/Map3-LOT-57-Robbinston-ME-04671/442464974_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/1407-16th-St-Plains-TX-79355/337132624_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/9853-S-Fm-157-Venus-TX-76084/67628449_zpid/",
+        "expect": null
+      },
+      {
+        "url": "https://www.zillow.com/homedetails/Danielson-CT-06239/461966335_zpid/",
+        "expect": null
+      }
+    ],
+    "realtor.com": [
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/404-36th-Ave-NE_Salem_OR_97301_M11052-25515",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/819-Giese-St_Hortonville_WI_54944_M81464-82844",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/569-W-Union-City-Rd_Union-City_MI_49094_M39738-84942",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/4016-Xanthisma-Ave_McAllen_TX_78504_M72543-65558",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/3157-4th-Ave-NW_Longville_MN_56655_M98344-92988",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/193-Grant-St_Geneva_OH_44041_M40251-75599",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/7880-NE-15th-St_Trenton_FL_32693_M55448-67643",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/111-W-Moore-St_Dublin_GA_31021_M68427-54789",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/6048-Fuji-St_Eastvale_CA_92880_M29945-31485",
+        "expect": null
+      },
+      {
+        "url": "https://www.realtor.com/realestateandhomes-detail/1401-E-13th-St_Douglas_AZ_85607_M26922-86350",
+        "expect": null
+      }
+    ],
+    "redfin.com": [
+      {
+        "url": "https://www.redfin.com/CA/Thousand-Oaks/3374-Country-Home-Ct-91362/home/4723434",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/6816-Biondi-Trl-76001/home/31309116",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Kennedale/621-Wildcat-Way-76060/home/31036464",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/911-Houston-St-76012/home/31332234",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/8407-River-Bluffs-Dr-76002/home/31123094",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/505-Mission-Trl-76010/home/193127292",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/825-W-Mayfield-Rd-76015/home/187920666",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/WA/Lake-Forest-Park/16959-Shore-Dr-NE-98155/home/89675",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/420-W-Park-Row-Dr-76010/home/31346374",
+        "expect": null
+      },
+      {
+        "url": "https://www.redfin.com/TX/Arlington/718-Gemstone-Trl-76002/home/30955017",
+        "expect": null
+      }
+    ],
+    "rightmove.co.uk": [
+      {
+        "url": "https://www.rightmove.co.uk/properties/87951738",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/94402467",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/96707139",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/168516473",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/92173206",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/173738432",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/88781454",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/170208926",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/168530276",
+        "expect": null
+      },
+      {
+        "url": "https://www.rightmove.co.uk/properties/171185315",
+        "expect": null
+      }
+    ],
+    "idealista.com": [
+      {
+        "url": "https://www.idealista.com/inmueble/111644937/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/111071472/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/112977111/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/110442353/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/110115058/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/113295973/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/112764993/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/112748143/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/111377043/",
+        "expect": null
+      },
+      {
+        "url": "https://www.idealista.com/inmueble/108304188/",
+        "expect": null
+      }
+    ],
+    "immobilienscout24.de": [
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/135958423",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/173029047",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/172434165",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/157954420",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/168395245",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/172123183",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/166680506",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/166029190",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/167659020",
+        "expect": null
+      },
+      {
+        "url": "https://www.immobilienscout24.de/en/expose/400297484",
+        "expect": null
+      }
+    ],
+    "funda.nl": [
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-weesperzijde-22-1/44617849/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-lucellestraat-39-2/80071968/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-tjasker-79/80076931/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-nieuwe-keizersgracht-474/44611147/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-kromme-mijdrechtstraat-53-2/80075987/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-johan-van-der-keukenstraat-79-f/44619971/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/huis-kometensingel-122/80073360/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/huis-waregemstraat-16/80076895/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/heerlen/huis-kasteellaan-83/44486295/",
+        "expect": null
+      },
+      {
+        "url": "https://www.funda.nl/detail/koop/amsterdam/appartement-saenredamstraat-66-3/44619630/",
+        "expect": null
+      }
+    ],
+    "booking.com": [
+      {
+        "url": "https://www.booking.com/hotel/fr/agenor.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/au-fleuri.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/de-l-europe-paris1.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/maison-sixth-june.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/st-christopher-s-inn-paris.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/lou-suites.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/meininger-paris-porte-de-vincennes.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/st-christopher-s-inn-paris-gare-du-nord.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/timjardindesplantes.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.booking.com/hotel/fr/residence-a-la-butte-aux-cailles.html",
+        "expect": null
+      }
+    ],
+    "tripadvisor.com": [
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g1163211-d3435473-Reviews-Efharis_Apartments-Kamares_Sifnos_Cyclades_South_Aegean.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d15135187-Reviews-Park_Terrace_Hotel-New_York_City_New_York.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d7352347-Reviews-Hotel_Indigo_Lower_East_Side_New_York_By_IHG-New_York_City_New_York.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d7314002-Reviews-Baccarat_Hotel_New_York-New_York_City_New_York.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g32341-d77981-Reviews-Doubletree_By_Hilton_Hotel_Lax_El_Segundo-El_Segundo_California.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d224214-Reviews-The_Bryant_Park_Hotel-New_York_City_New_York.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g1188000-d1152831-Reviews-Silavadee_Pool_Spa_Resort_Koh_Samui-Lamai_Beach_Maret_Ko_Samui_Surat_Thani_Province.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d4702789-Reviews-The_Towers_at_Lotte_New_York_Palace-New_York_City_New_York.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d2079052-Reviews-YOTEL_New_York_Times_Square-New_York_City_New_York.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.tripadvisor.com/Hotel_Review-g60763-d80110-Reviews-Hotel_AKA_Nomad-New_York_City_New_York.html",
+        "expect": null
+      }
+    ],
+    "airbnb.com": [
+      {
+        "url": "https://www.airbnb.com/rooms/38929921",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/1692508",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/991824",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/698677",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/1757231815392987222",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/1090437803444625824",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/6030597",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/8698391",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/15007274",
+        "expect": null
+      },
+      {
+        "url": "https://www.airbnb.com/rooms/1829957329524710357",
+        "expect": null
+      }
+    ],
+    "indeed.com": [
+      {
+        "url": "https://www.indeed.com/viewjob?jk=5e2cb4c3393ad68d",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=3ddf5b411f08ee17",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=9aa5969448f45f81",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=7523f8b86e2734b4",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=a52cd4150d1362fa",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=c0e4966c77aa9503",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=cbc905390c3232c4",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/m/viewjob?jk=65c6419a573cc0a4",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=4a16f2e3344639ce",
+        "expect": null
+      },
+      {
+        "url": "https://www.indeed.com/viewjob?jk=a99540a8a782d882",
+        "expect": null
+      }
+    ],
+    "stepstone.de": [
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Aushilfe-auf-Minijob-Basis-fuer-den-Muehlenladen-Gerdau-Bohlsener-Muehle-GmbH-Co-KG--14865032-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Aushilfsfahrer-Minijob-Sundern-Sauerland-TrustJobs--14889122-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Minijob-fuer-die-Presse-und-Oeffentlichkeitsarbeit-m-w-d-66740-Saarlouis-Kreisstadt-Saarlouis--14864401-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Verkaeufer-Minijob-Aushilfe-m-w-d-in-Eisenberg-Eisenberg-ALDI-Nord--14909110-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Geringfuegige-Aushilfe-auf-Minijob-Basism-w-d-Freiburg-Freiburg-im-Breisgau-Jack-Wolfskin--14865076-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Minijob-Verkauf-m-w-d-Isernhagen-Adler-Modemaerkte-GmbH--14785449-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Geringfuegige-Aushilfe-auf-Minijob-Basis-m-w-d-FOC-Metzingen-Metzingen-JACK-WOLFSKIN-Retail-GmbH--14864913-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Minijob-Filialreinigung-m-w-d-Baeckerei-32839-Steinheim-Krome-GmbH--14801937-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Verkaeufer-Minijob-Aushilfe-m-w-d-in-Isenbuettel-Isenbuettel-ALDI-Nord--14881679-inline.html",
+        "expect": null
+      },
+      {
+        "url": "https://www.stepstone.de/stellenangebote--Reinigungskraft-m-w-d-Minijob-in-Wipperfuerth-Schluesselobjekt-Wipperfuerth-Menke-Gebaeudeservice-GmbH-Co-KG--14806090-inline.html",
+        "expect": null
+      }
+    ],
+    "kleinanzeigen.de": [
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/inlineskates-zu-verschenken-groesse-42/3608923402-23-7292",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/eleganter-jumpsuit-mit-spitze/3609035048-154-3718",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/bosch-einspritzpumpe-pe4a76b420ls153-30/3609171484-223-6963",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/thermo-box-isolierbox-aus-styropor-schwarz/3609186094-86-3440",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/korg-pa3x-61-tasten-mit-256-mb-ram-/3609194726-74-26447",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/traumpferd-mit-viel-go-sucht-seinen-herzensmenschen/3609119389-139-8671",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/prusa-mk3s-3d-drucker/3609191249-168-6542",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/lego-minifiguren-verkauf-tausch-/3609080295-23-4286",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/suche-2-tickets-fuer-osan-yaran-wollen-wir-beginnen-alsdorf/3609189422-254-1714",
+        "expect": null
+      },
+      {
+        "url": "https://www.kleinanzeigen.de/s-anzeige/ausklappbare-gaestematratze-schlafsofa-mit-kissen-zu-verschenken/3609170358-192-6826",
+        "expect": null
+      }
+    ],
+    "leboncoin.fr": [
+      {
+        "url": "https://www.leboncoin.fr/ad/bureaux_commerces/3252746945",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/bureaux_commerces/3309758443",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/bureaux_commerces/3290028106",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/voitures/3325505927",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/voitures/3316303066",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/bureaux_commerces/3146275327",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/collection/3333193430",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/locations_saisonnieres/3267958384",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/bureaux_commerces/3292869114",
+        "expect": null
+      },
+      {
+        "url": "https://www.leboncoin.fr/ad/bureaux_commerces/3242733885",
+        "expect": null
+      }
+    ],
+    "marktplaats.nl": [
+      {
+        "url": "https://www.marktplaats.nl/v/dieren-en-toebehoren/paarden-en-pony-s-dekens-en-dekjes/m2481098123-grijze-horka-vliegendeken-115-165-en-135-185",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/postzegels-en-munten/postzegels-europa-duitsland/m2481096152-duitsland-a-a-s-1947-yvert-53-heinrich-von-stephan-st",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/kleding-dames/jasjes-kostuums-en-pakken/m2481099084-suncoo-paris-blauw-denim-spijkerjack-maat-l",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/auto-onderdelen/carrosserie-en-plaatwerk/m2480943745-originele-tesla-model-y-verlichte-dorpellijsten-nieuw",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/kinderen-en-baby-s/babywiegjes-en-ledikanten/m2480891383-wit-ledikant-70x140-in-goede-staat-inclusief-matras",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/spelcomputers-en-games/games-nintendo-nes/m2481101741-boek-assassins-breed-brotherhood-engels-uitgave",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/doe-het-zelf-en-verbouw/compressors/m2481096429-stanley-compressor-5l-10-bar-met-slang-en-blaaspistool",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/zakelijke-goederen/machines-en-bouw-heftrucks-en-intern-transport/m2480820028-stihl-r50-12-vorkheftruck",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/witgoed-en-apparatuur/wasmachines/m2481116030-nieuwe-wasmachine",
+        "expect": null
+      },
+      {
+        "url": "https://www.marktplaats.nl/v/spelcomputers-en-games/games-nintendo-wii/m2481093666-skylanders-spyro-s-adventure-wii-compleet",
+        "expect": null
+      }
+    ],
+    "trustpilot.com": [
+      {
+        "url": "https://www.trustpilot.com/review/jv16powertools.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/legacyof1776.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/www.chrono24.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/321chat.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/mycodes24.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/1800getlens.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/trueblue777au.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/placements24.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/chapter25bookclub.com",
+        "expect": null
+      },
+      {
+        "url": "https://www.trustpilot.com/review/ingersoll1892.com",
+        "expect": null
+      }
+    ],
+    "yelp.com": [
+      {
+        "url": "https://www.yelp.com/biz/m%C3%B8ntvask-k%C3%B8benhavn-3",
+        "expect": null
+      },
+      {
+        "url": "https://www.yelp.com/biz/h%C3%A6lebaren-ved-kultorvet-k%C3%B8benhavn",
+        "expect": null
+      }
+    ]
+  }
+}
